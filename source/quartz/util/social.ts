@@ -22,14 +22,14 @@ export function socialMetadata(cfg: GlobalConfiguration, file: QuartzPluginData)
   const collection =
     home || slug === "All-Notes" || slug.startsWith("tags/") || slug.endsWith("/index")
   const section = collection
-    ? "FIELD NOTES"
+    ? "Field notes"
     : tags.includes("pytorch")
-      ? "PYTORCH / GPU ENGINEERING"
+      ? "PyTorch / GPU engineering"
       : tags.includes("ai")
-        ? "AI / EXPERIMENTS"
+        ? "AI / experiments"
         : tags.includes("tool-tips")
-          ? "TOOLS / PRACTICE"
-          : "NOTES / OFF THE CLOCK"
+          ? "Tools / practice"
+          : "Notes / off the clock"
   const artwork = /kda|attention/i.test(title)
     ? "attention"
     : collection || tags.includes("ai")
@@ -38,7 +38,7 @@ export function socialMetadata(cfg: GlobalConfiguration, file: QuartzPluginData)
   const card = { title, description, section, artwork, site: cfg.pageTitle }
   // Version the design as well as the copy so shared URLs don't retain stale preview images.
   const hash = createHash("sha256")
-    .update(JSON.stringify({ version: 3, ...card, coverHash: file.socialImage?.hash }))
+    .update(JSON.stringify({ version: 4, ...card, coverHash: file.socialImage?.hash }))
     .digest("hex")
     .slice(0, 16)
   const imageSlug = `static/social/${hash}` as FullSlug

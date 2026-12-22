@@ -3,7 +3,7 @@
 // Jupyter-style cells produced by the NotebookCells transformer: code across the top,
 // then the commentary beside a log that stays in view while you read it.
 .nb-cell {
-  --nb-in: var(--secondary);
+  --nb-in: var(--figure-green);
   --nb-out: var(--callout-color-caveat);
   margin-block: 1.75rem;
 
@@ -194,7 +194,7 @@ dialog.nb-focus {
     }
 
     .nb-prompt-in {
-      color: var(--secondary);
+      color: var(--figure-green);
     }
 
     .nb-prompt-out {
@@ -323,8 +323,8 @@ a.colab-badge.colab-badge {
   }
 
   .n.re circle {
-    fill: color-mix(in srgb, var(--secondary) 22%, var(--light));
-    stroke: var(--secondary);
+    fill: color-mix(in srgb, var(--figure-green) 22%, var(--light));
+    stroke: var(--figure-green);
     stroke-dasharray: 5 4;
   }
 

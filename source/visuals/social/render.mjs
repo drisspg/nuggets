@@ -20,10 +20,10 @@ for (const name of (await fs.readdir(source)).filter((name) => name.endsWith(".s
   const png = new Resvg(svg, {
     font: {
       loadSystemFonts: false,
-      fontFiles: ["IBMPlexSans-Regular.ttf", "IBMPlexSans-SemiBold.ttf"].map((name) =>
+      fontFiles: ["Inter-Regular.ttf", "Inter-Bold.ttf"].map((name) =>
         path.join(root, "quartz/fonts", name),
       ),
-      defaultFontFamily: "IBM Plex Sans",
+      defaultFontFamily: "Inter",
     },
   })
     .render()

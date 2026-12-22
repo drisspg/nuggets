@@ -36,7 +36,7 @@ async function main() {
     await page.goto(pathToFileURL(path.join(content, "widgets/ulp-binades.html")).href)
     await page.addStyleTag({
       content:
-        "body {margin:0} main {padding:0} #overviewViz {width:1080px;height:286px;max-width:none} .grid {display:block} .panel {padding:0;border:0}",
+        "body {margin:0} main {padding:0} #overviewViz {width:1080px;height:286px;max-width:none} .grid {display:block} .panel {padding:0}",
     })
     await page.locator("#overviewViz").screenshot({ path: path.join(output, "ulp-binades.png") })
 

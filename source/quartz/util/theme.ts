@@ -28,13 +28,27 @@ export interface Theme {
 
 export type ThemeKey = keyof Colors
 
+// Use as a typography value to render with the reader's own UI font and download nothing.
+export const SYSTEM_FONT = "system"
+
 const DEFAULT_SANS_SERIF =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif'
 const DEFAULT_MONO = "ui-monospace, SFMono-Regular, SF Mono, Menlo, monospace"
 
+function fontStack(font: string, fallback: string) {
+  return font === SYSTEM_FONT ? fallback : `"${font}", ${fallback}`
+}
+
 export function googleFontHref(theme: Theme) {
   const { code, header, body } = theme.typography
-  return `https://fonts.googleapis.com/css2?family=${code}&family=${header}:wght@400;700&family=${body}:ital,wght@0,400;0,600;1,400;1,600&display=swap`
+  const families = [
+    [code, "wght@400;700"],
+    [header, "wght@400;700"],
+    [body, "ital,wght@0,400;0,600;1,400;1,600"],
+  ]
+    .filter(([font]) => font !== SYSTEM_FONT)
+    .map(([font, axes]) => `family=${font.replaceAll(" ", "+")}:${axes}`)
+  return `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`
 }
 
 export function joinStyles(theme: Theme, ...stylesheet: string[]) {
@@ -52,9 +66,9 @@ ${stylesheet.join("\n\n")}
   --highlight: ${theme.colors.lightMode.highlight};
   --textHighlight: ${theme.colors.lightMode.textHighlight};
 
-  --headerFont: "${theme.typography.header}", ${DEFAULT_SANS_SERIF};
-  --bodyFont: "${theme.typography.body}", ${DEFAULT_SANS_SERIF};
-  --codeFont: "${theme.typography.code}", ${DEFAULT_MONO};
+  --headerFont: ${fontStack(theme.typography.header, DEFAULT_SANS_SERIF)};
+  --bodyFont: ${fontStack(theme.typography.body, DEFAULT_SANS_SERIF)};
+  --codeFont: ${fontStack(theme.typography.code, DEFAULT_MONO)};
 }
 
 :root[saved-theme="dark"] {

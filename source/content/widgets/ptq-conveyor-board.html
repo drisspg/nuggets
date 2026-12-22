@@ -3,21 +3,38 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+    />
     <style>
       :root {
-        color-scheme: light dark;
-        --paper: #faeadc;
-        --paper-2: #f3dfcd;
-        --ink: #18221d;
-        --muted: #918a7c;
-        --rule: #d7cdbc;
-        --panel: rgba(250, 234, 220, 0.86);
-        --green: #5f7f67;
-        --olive: #7f8f86;
-        --amber: #9a704f;
+        color-scheme: light;
+        --paper: #ffffff;
+        --ink: #141414;
+        --muted: #5f5f5f;
+        --rule: #dedede;
+        --panel: #f4f4f4;
+        --green: #527059;
+        --olive: #5f5f5f;
+        --amber: #97551c;
       }
 
-      * { box-sizing: border-box; }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #000000;
+        --ink: #ececec;
+        --muted: #a3a3a3;
+        --rule: #2e2e2e;
+        --panel: #141414;
+        --green: #7fa58d;
+        --olive: #a3a3a3;
+        --amber: #e3a15f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
 
       html,
       body {
@@ -26,12 +43,9 @@
       }
 
       body {
-        background:
-          linear-gradient(90deg, rgba(24, 34, 29, 0.032) 1px, transparent 1px) 0 0 / 36px 36px,
-          linear-gradient(180deg, rgba(24, 34, 29, 0.026) 1px, transparent 1px) 0 0 / 36px 36px,
-          linear-gradient(180deg, var(--paper), var(--paper-2));
+        background: var(--paper);
         color: var(--ink);
-        font-family: IBM Plex Sans, Inter, system-ui, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         margin: 0;
       }
 
@@ -45,20 +59,6 @@
         height: 100%;
         width: 100%;
       }
-
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #1c1c1c;
-          --paper-2: #141414;
-          --ink: #ededed;
-          --muted: #8f918a;
-          --rule: #3a3a3a;
-          --panel: rgba(38, 38, 38, 0.86);
-          --green: #6f8f7b;
-          --olive: #7f8f86;
-          --amber: #b58a63;
-        }
-      }
     </style>
   </head>
   <body>
@@ -67,7 +67,27 @@
     </main>
     <script>
       const css = getComputedStyle(document.documentElement)
-      const C = Object.fromEntries(["paper", "ink", "muted", "rule", "panel", "green", "olive", "amber"].map((k) => [k, css.getPropertyValue(`--${k}`).trim()]))
+      let C
+      const host = window.parent === window ? document : window.parent.document
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)")
+      const themeEvents = new AbortController()
+      function syncTheme() {
+        document.documentElement.dataset.theme =
+          host.documentElement.getAttribute("saved-theme") ||
+          (systemTheme.matches ? "dark" : "light")
+        C = Object.fromEntries(
+          ["paper", "ink", "muted", "rule", "panel", "green", "olive", "amber"].map((k) => [
+            k,
+            css.getPropertyValue(`--${k}`).trim(),
+          ]),
+        )
+      }
+      host.addEventListener("themechange", syncTheme, { signal: themeEvents.signal })
+      systemTheme.addEventListener("change", syncTheme, { signal: themeEvents.signal })
+      window.addEventListener("pagehide", (event) => {
+        if (!event.persisted) themeEvents.abort()
+      })
+      syncTheme()
       const canvas = document.querySelector("#conveyor")
       const ctx = canvas.getContext("2d")
 
@@ -96,7 +116,7 @@
       }
 
       function loop(t, p, o = 0) {
-        return ((t / p + o) % 1 + 1) % 1
+        return (((t / p + o) % 1) + 1) % 1
       }
 
       function mix(a, b, t) {
@@ -105,7 +125,7 @@
 
       function label(s, x, y, size = 11, color = C.muted, align = "left") {
         ctx.fillStyle = color
-        ctx.font = `${size}px IBM Plex Mono, ui-monospace, monospace`
+        ctx.font = `${size}px "JetBrains Mono", ui-monospace, monospace`
         ctx.textAlign = align
         ctx.textBaseline = "middle"
         ctx.fillText(s, x, y)
@@ -168,8 +188,17 @@
           const local = ease((p * 5) % 1)
           const x = mix(w * 0.06, w * 0.82, (stage + local) / 5)
           const y = h * (0.16 + (i % 5) * 0.115) + Math.sin(t * 0.001 + i) * 3
-          const accent = stage >= 4 ? C.green : stage === 3 ? C.olive : i % 6 === 0 ? C.amber : C.rule
-          card(x, y, w * 0.13, 58, `#${110505 + i * 173}`, stage >= 4 ? "PR" : stage === 3 ? "diff" : "", accent)
+          const accent =
+            stage >= 4 ? C.green : stage === 3 ? C.olive : i % 6 === 0 ? C.amber : C.rule
+          card(
+            x,
+            y,
+            w * 0.13,
+            58,
+            `#${110505 + i * 173}`,
+            stage >= 4 ? "PR" : stage === 3 ? "diff" : "",
+            accent,
+          )
         }
 
         requestAnimationFrame(render)

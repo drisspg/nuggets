@@ -3,20 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+    />
     <style>
       :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --panel: #f7f7f7;
+        --rule: #dedede;
+        --text: #141414;
+        --muted: #5f5f5f;
+        --accent-2: #0f7d6e;
+        --warn: #97620f;
+        --bad: #b8443f;
+      }
+
+      :root[data-theme="dark"] {
         color-scheme: dark;
-        --bg: #0f120e;
-        --panel: #151913;
-        --panel-2: #1c221a;
-        --rule: #303a31;
-        --text: #f0eadf;
-        --muted: #9da797;
-        --accent: #9fbd8a;
-        --accent-2: #66d7c6;
+        --bg: #000000;
+        --panel: #101010;
+        --rule: #2e2e2e;
+        --text: #ececec;
+        --muted: #a3a3a3;
+        --accent-2: #66c7b8;
         --warn: #e2b86f;
         --bad: #e98686;
-        --shadow: rgba(0, 0, 0, 0.22);
       }
 
       * {
@@ -29,16 +42,9 @@
       }
 
       body {
-        background:
-          radial-gradient(circle at 16% 12%, rgba(102, 215, 198, 0.12), transparent 22rem),
-          radial-gradient(circle at 86% 8%, rgba(226, 184, 111, 0.13), transparent 24rem),
-          linear-gradient(180deg, #151913, #0f120e 52%, #0f120e);
+        background: var(--bg);
         color: var(--text);
-        font-family:
-          IBM Plex Sans,
-          Inter,
-          system-ui,
-          sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         margin: 0;
         padding: clamp(0.9rem, 2vw, 1.4rem);
       }
@@ -56,42 +62,26 @@
       }
 
       h2 {
-        font-family:
-          IBM Plex Mono,
-          ui-monospace,
-          monospace;
-        font-size: 0.68rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
+        font-size: 1.05rem;
+        font-weight: 700;
       }
 
-      label,
       output,
-      .metric-name,
-      .pill,
-      .axis-label,
+      .axis-label {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+
       button,
       select,
       input {
-        font-family:
-          IBM Plex Mono,
-          ui-monospace,
-          monospace;
-      }
-
-      .panel {
-        background: rgba(21, 25, 19, 0.82);
-        border: 1px solid var(--rule);
-        box-shadow: 0 20px 60px var(--shadow);
+        font-family: inherit;
       }
 
       label {
         color: var(--muted);
         display: grid;
-        font-size: 0.62rem;
+        font-size: 0.85rem;
         gap: 0.38rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
       }
 
       select,
@@ -101,7 +91,7 @@
       }
 
       select {
-        background: #0f120e;
+        background: var(--panel);
         border: 1px solid var(--rule);
         color: var(--text);
         font-size: 0.85rem;
@@ -125,14 +115,14 @@
 
       .grid {
         display: grid;
-        gap: 1rem;
-        grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+        gap: 2rem;
+        grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.65fr);
       }
 
       .panel {
         display: grid;
         gap: 0.9rem;
-        padding: 1rem;
+        align-content: start;
       }
 
       .panel-head {
@@ -150,8 +140,6 @@
       }
 
       .viz {
-        background: rgba(15, 18, 14, 0.76);
-        border: 1px solid rgba(240, 234, 223, 0.08);
         min-height: 275px;
         position: relative;
       }
@@ -175,10 +163,8 @@
       }
 
       .metric {
-        background: rgba(240, 234, 223, 0.035);
-        border: 1px solid rgba(240, 234, 223, 0.08);
         min-width: 0;
-        padding: 0.75rem;
+        padding: 0.25rem 0;
       }
 
       .metric.wide {
@@ -188,18 +174,13 @@
       .metric-name {
         color: var(--muted);
         display: block;
-        font-size: 0.58rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+        font-size: 0.85rem;
       }
 
       .metric-value {
         color: var(--text);
         display: block;
-        font-family:
-          IBM Plex Mono,
-          ui-monospace,
-          monospace;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
         font-size: clamp(0.88rem, 1.35vw, 1.12rem);
         font-variant-numeric: tabular-nums;
         letter-spacing: -0.035em;
@@ -227,10 +208,9 @@
 
       .pill {
         align-items: center;
-        border: 1px solid rgba(240, 234, 223, 0.1);
         color: var(--muted);
         display: inline-flex;
-        font-size: 0.68rem;
+        font-size: 0.82rem;
         gap: 0.4rem;
         padding: 0.32rem 0.45rem;
       }
@@ -243,16 +223,10 @@
       }
 
       .formula {
-        background: rgba(15, 18, 14, 0.76);
-        border-left: 3px solid var(--accent-2);
         color: var(--muted);
-        font-family:
-          IBM Plex Mono,
-          ui-monospace,
-          monospace;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
         font-size: 0.86rem;
         line-height: 1.6;
-        padding: 0.75rem;
       }
 
       .formula strong {
@@ -264,10 +238,7 @@
       .tick-label,
       .axis-label {
         fill: var(--muted);
-        font-family:
-          IBM Plex Mono,
-          ui-monospace,
-          monospace;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
       }
 
       .binade-label {
@@ -289,23 +260,23 @@
       }
 
       .fp-stem {
-        stroke: rgba(102, 215, 198, 0.42);
+        stroke: color-mix(in srgb, var(--accent-2) 45%, transparent);
         stroke-width: 1;
       }
 
       .binade-rect {
-        fill: rgba(240, 234, 223, 0.028);
-        stroke: rgba(240, 234, 223, 0.11);
+        fill: transparent;
+        stroke: var(--rule);
       }
 
       .binade-rect.active {
-        fill: rgba(102, 215, 198, 0.07);
-        stroke: rgba(102, 215, 198, 0.5);
+        fill: color-mix(in srgb, var(--accent-2) 8%, transparent);
+        stroke: color-mix(in srgb, var(--accent-2) 55%, transparent);
       }
 
       .rounding-cell {
-        fill: rgba(226, 184, 111, 0.16);
-        stroke: rgba(226, 184, 111, 0.6);
+        fill: color-mix(in srgb, var(--warn) 18%, transparent);
+        stroke: color-mix(in srgb, var(--warn) 65%, transparent);
       }
 
       .real-line {
@@ -325,7 +296,7 @@
       }
 
       .arrow-button {
-        background: rgba(240, 234, 223, 0.04);
+        background: var(--panel);
         border: 1px solid var(--rule);
         color: var(--text);
         cursor: pointer;
@@ -340,17 +311,14 @@
 
       .binade-controls {
         align-items: end;
-        background: rgba(15, 18, 14, 0.5);
-        border: 1px solid rgba(240, 234, 223, 0.08);
         flex-wrap: wrap;
-        padding: 0.65rem;
       }
 
       .binade-controls label {
         flex: 1 1 220px;
       }
 
-      @media (max-width: 900px) {
+      @media (max-width: 760px) {
         .grid {
           grid-template-columns: 1fr;
         }
@@ -562,7 +530,7 @@
         const min = 2 ** (s.e - 1)
         const max = 2 ** (s.e + 2)
         const baseline = 168
-        overviewViz.appendChild(svgEl("line", { x1: left, y1: baseline, x2: right, y2: baseline, stroke: "rgba(240,234,223,0.28)", "stroke-width": 1 }))
+        overviewViz.appendChild(svgEl("line", { x1: left, y1: baseline, x2: right, y2: baseline, stroke: "var(--muted)", "stroke-width": 1 }))
 
         for (let exp = s.e - 1; exp <= s.e + 1; exp++) {
           const a = 2 ** exp
@@ -570,7 +538,7 @@
           const x1 = scale(a, min, max, left, right)
           const x2 = scale(b, min, max, left, right)
           overviewViz.appendChild(svgEl("rect", { x: x1, y: top, width: x2 - x1, height: bottom - top, class: exp === s.e ? "binade-rect active" : "binade-rect" }))
-          overviewViz.appendChild(svgEl("line", { x1, y1: top - 8, x2: x1, y2: top, stroke: "rgba(240,234,223,0.32)", "stroke-width": 1 }))
+          overviewViz.appendChild(svgEl("line", { x1, y1: top - 8, x2: x1, y2: top, stroke: "var(--muted)", "stroke-width": 1 }))
           overviewViz.appendChild(svgEl("text", { x: x1, y: top - 14, class: "tick-label", "text-anchor": exp === s.e - 1 ? "start" : "middle" }, fmtAxis(a)))
           overviewViz.appendChild(svgEl("text", { x: x1 + 8, y: top + 22, class: "binade-label" }, `[2^${exp}, 2^${exp + 1})`))
           overviewViz.appendChild(svgEl("text", { x: x1 + 8, y: top + 42, class: "tick-label" }, `ULP = 2^${exp - s.m}`))
@@ -588,7 +556,7 @@
           }
         }
 
-        overviewViz.appendChild(svgEl("line", { x1: right, y1: top - 8, x2: right, y2: top, stroke: "rgba(240,234,223,0.32)", "stroke-width": 1 }))
+        overviewViz.appendChild(svgEl("line", { x1: right, y1: top - 8, x2: right, y2: top, stroke: "var(--muted)", "stroke-width": 1 }))
         overviewViz.appendChild(svgEl("text", { x: right, y: top - 14, class: "tick-label", "text-anchor": "end" }, fmtAxis(max)))
 
         const realX = scale(s.real, min, max, left, right)
@@ -609,7 +577,7 @@
         const baseline = 174
         const bottom = 274
         zoomViz.appendChild(svgEl("rect", { x: left, y: top, width: right - left, height: bottom - top, class: "binade-rect active" }))
-        zoomViz.appendChild(svgEl("line", { x1: left, y1: baseline, x2: right, y2: baseline, stroke: "rgba(240,234,223,0.28)", "stroke-width": 1 }))
+        zoomViz.appendChild(svgEl("line", { x1: left, y1: baseline, x2: right, y2: baseline, stroke: "var(--muted)", "stroke-width": 1 }))
 
         const maxMarkers = 180
         const stride = Math.max(1, Math.ceil(s.steps / maxMarkers))
@@ -712,6 +680,19 @@
         position = Math.min(1, position + 0.1 / s.steps)
         render()
       })
+      const host = window.parent === window ? document : window.parent.document
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)")
+      const themeEvents = new AbortController()
+      function syncTheme() {
+        document.documentElement.dataset.theme =
+          host.documentElement.getAttribute("saved-theme") || (systemTheme.matches ? "dark" : "light")
+      }
+      host.addEventListener("themechange", syncTheme, { signal: themeEvents.signal })
+      systemTheme.addEventListener("change", syncTheme, { signal: themeEvents.signal })
+      window.addEventListener("pagehide", (event) => {
+        if (!event.persisted) themeEvents.abort()
+      })
+      syncTheme()
       populateBinadeJump()
       render()
     </script>

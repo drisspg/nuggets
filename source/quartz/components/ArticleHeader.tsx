@@ -39,16 +39,16 @@ ArticleHeader.css = `
 .article-hero h1 {
   color: var(--heading-color, var(--dark));
   font-family: var(--headerFont);
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  font-size: clamp(2.1rem, 5vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
   margin: 0;
 }
 
 .article-dek {
-  color: var(--darkgray);
-  font-size: 1rem;
+  color: var(--gray);
+  font-size: 1.2rem;
   line-height: 1.6;
   margin: 0.75rem 0 0;
   max-width: 42rem;
@@ -61,7 +61,6 @@ ArticleHeader.css = `
 
 .article-hero-media img {
   aspect-ratio: 16 / 9;
-  border-radius: 2px;
   object-fit: cover;
   width: 100%;
 }

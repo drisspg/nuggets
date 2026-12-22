@@ -7,25 +7,25 @@
     <style>
       :root {
         color-scheme: light dark;
-        --page: #faeadc;
-        --panel: #f4dfcf;
-        --rule: #c9c2b5;
-        --text: #18221d;
-        --muted: #6f756e;
-        --accent: #5f7f67;
+        --page: #ffffff;
+        --panel: #f4f4f4;
+        --rule: #dedede;
+        --text: #141414;
+        --muted: #5f5f5f;
+        --accent: #527059;
         --accent-soft: rgba(95, 127, 103, 0.12);
-        --input: #fff8f1;
+        --input: #ffffff;
       }
 
       :root[data-theme="dark"] {
-        --page: #1c1c1c;
-        --panel: #262626;
-        --rule: #3a3a3a;
+        --page: #000000;
+        --panel: #141414;
+        --rule: #2e2e2e;
         --text: #ededed;
-        --muted: #a1a39e;
+        --muted: #a3a3a3;
         --accent: #7fa08b;
         --accent-soft: rgba(111, 143, 123, 0.16);
-        --input: #30342f;
+        --input: #1c1c1c;
       }
 
       * {
@@ -40,7 +40,7 @@
       body {
         background: var(--page);
         color: var(--text);
-        font-family: Inter, system-ui, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         margin: 0;
       }
 
@@ -66,7 +66,7 @@
       }
 
       h1 {
-        font-family: Georgia, serif;
+        font-family: inherit;
         font-size: clamp(2rem, 7vw, 3.5rem);
         letter-spacing: -0.055em;
         line-height: 0.95;

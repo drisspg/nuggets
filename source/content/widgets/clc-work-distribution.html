@@ -3,38 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+    />
     <style>
       :root {
-        color-scheme: light dark;
-        --paper: #faeadc;
-        --paper-2: #f3dfcd;
-        --ink: #18221d;
-        --muted: #7f8178;
-        --rule: #d7cdbc;
-        --panel: rgba(250, 234, 220, 0.86);
-        --panel-2: rgba(243, 223, 205, 0.78);
-        --first: #6f8f7b;
-        --later: #b58a63;
-        --invalid: #b55f55;
-        --active: #9fbd8a;
-        --shadow: transparent;
+        color-scheme: light;
+        --ink: #141414;
+        --muted: #5f5f5f;
+        --rule: #dedede;
+        --panel: #f4f4f4;
+        --first: #527059;
+        --later: #97551c;
+        --invalid: #aa413a;
+        --on-tile: #ffffff;
       }
 
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #1c1c1c;
-          --paper-2: #141414;
-          --ink: #ededed;
-          --muted: #8f918a;
-          --rule: #3a3a3a;
-          --panel: rgba(38, 38, 38, 0.86);
-          --panel-2: rgba(20, 20, 20, 0.82);
-          --first: #7f9f8a;
-          --later: #b58a63;
-          --invalid: #a95f58;
-          --active: #9fbd8a;
-          --shadow: transparent;
-        }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #ececec;
+        --muted: #a3a3a3;
+        --rule: #2e2e2e;
+        --panel: #141414;
+        --first: #7fa58d;
+        --later: #e3a15f;
+        --invalid: #d9756c;
+        --on-tile: #000000;
       }
 
       * {
@@ -52,20 +47,15 @@
       body {
         background: transparent;
         color: var(--ink);
-        font-family:
-          IBM Plex Sans,
-          Inter,
-          system-ui,
-          sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         margin: 0;
         padding: 0;
       }
 
       main {
         display: grid;
-        gap: 1rem;
+        gap: 1.75rem;
         margin: 0 auto;
-        max-width: 1180px;
       }
 
       h1,
@@ -75,64 +65,39 @@
       }
 
       h1 {
-        font-family:
-          Newsreader,
-          Georgia,
-          serif;
-        font-size: clamp(1.55rem, 3vw, 2.25rem);
-        letter-spacing: -0.02em;
-      }
-
-      h2,
-      button,
-      .pill,
-      .metric,
-      .worker-name,
-      .tile,
-      .caption {
-        font-family:
-          IBM Plex Mono,
-          ui-monospace,
-          monospace;
+        font-size: 1.4rem;
+        letter-spacing: -0.01em;
       }
 
       h2 {
-        color: var(--first);
-        font-size: 0.68rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
+        font-size: 1.05rem;
+      }
+
+      .tile,
+      .metric strong,
+      .worker-name,
+      .worker-count {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
       }
 
       button {
-        background: var(--paper-2);
+        background: var(--panel);
         border: 1px solid var(--rule);
-        border-radius: 2px;
+        border-radius: 3px;
         color: var(--ink);
         cursor: pointer;
-        font-size: 0.74rem;
-        letter-spacing: 0.08em;
-        padding: 0.55rem 0.7rem;
-        text-transform: uppercase;
+        font: inherit;
+        font-size: 0.85rem;
+        padding: 0.4rem 0.7rem;
       }
 
       button:hover {
         border-color: var(--first);
       }
 
-      .hero,
-      .queue-panel,
-      .worker-panel,
-      .readout {
-        background: var(--panel);
-        border: 1px solid var(--rule);
-        border-radius: 2px;
-        box-shadow: none;
-      }
-
       .hero {
         display: grid;
         gap: 0.8rem;
-        padding: 1rem;
       }
 
       .hero-top,
@@ -151,20 +116,15 @@
 
       .caption {
         color: var(--muted);
-        font-size: 0.78rem;
+        font-size: 0.875rem;
         line-height: 1.65;
         max-width: 68rem;
       }
 
       .pill,
       .metric {
-        background: var(--panel-2);
-        border: 1px solid var(--rule);
-        border-radius: 2px;
         color: var(--muted);
-        font-size: 0.72rem;
-        letter-spacing: 0.04em;
-        padding: 0.42rem 0.58rem;
+        font-size: 0.85rem;
       }
 
       .metric strong {
@@ -192,15 +152,11 @@
       .worker-panel {
         display: grid;
         gap: 0.8rem;
-        padding: 1rem;
       }
 
       .queue-wrap {
-        background: var(--panel-2);
-        border: 1px solid var(--rule);
-        min-height: 6rem;
+        min-height: 4.5rem;
         overflow: hidden;
-        padding: 0.75rem;
       }
 
       .queue {
@@ -216,7 +172,7 @@
         align-items: center;
         border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
         border-radius: 2px;
-        color: var(--paper-2);
+        color: var(--on-tile);
         display: inline-flex;
         font-size: 0.68rem;
         height: 1.35rem;
@@ -266,8 +222,8 @@
 
       .lane {
         align-items: center;
-        background: color-mix(in srgb, var(--panel-2) 72%, transparent);
-        border: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+        background: var(--panel);
+        border: 1px solid transparent;
         display: flex;
         gap: 0.22rem;
         min-height: 1.82rem;
@@ -277,7 +233,6 @@
 
       .worker.active .lane {
         border-color: var(--first);
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--first) 35%, transparent);
       }
 
       .worker.stopped .lane {
@@ -290,7 +245,7 @@
 
       .footer-note {
         color: var(--muted);
-        font-size: 0.78rem;
+        font-size: 0.875rem;
         line-height: 1.65;
       }
 
@@ -317,7 +272,9 @@
           </div>
         </div>
         <p class="caption">
-          Resident CTAs start with one tile, take different amounts of time to process it, then try to steal the next not-yet-started tile with CLC. The red marker indicates a worker asks for more work after the queue (complete launch grid) is empty.
+          Resident CTAs start with one tile, take different amounts of time to process it, then try
+          to steal the next not-yet-started tile with CLC. The red marker indicates a worker asks
+          for more work after the queue (complete launch grid) is empty.
         </p>
         <div class="legend">
           <span><i class="swatch tile first"></i> initial resident CTA tile</span>
@@ -343,12 +300,28 @@
         <h2>Resident CTAs / SM workers</h2>
         <div class="workers" id="workers"></div>
         <p class="footer-note">
-          The noisy processing time is the point: faster workers return to the queue sooner, so SM ownership of tile IDs is intentionally not round-robin. Once the finite launch queue is empty, the next pull attempt fails and that worker stops.
+          The noisy processing time is the point: faster workers return to the queue sooner, so SM
+          ownership of tile IDs is intentionally not round-robin. Once the finite launch queue is
+          empty, the next pull attempt fails and that worker stops.
         </p>
       </section>
     </main>
 
     <script>
+      const host = window.parent === window ? document : window.parent.document
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)")
+      const themeEvents = new AbortController()
+      function syncTheme() {
+        document.documentElement.dataset.theme =
+          host.documentElement.getAttribute("saved-theme") ||
+          (systemTheme.matches ? "dark" : "light")
+      }
+      host.addEventListener("themechange", syncTheme, { signal: themeEvents.signal })
+      systemTheme.addEventListener("change", syncTheme, { signal: themeEvents.signal })
+      window.addEventListener("pagehide", (event) => {
+        if (!event.persisted) themeEvents.abort()
+      })
+      syncTheme()
       const smCount = 12
       const initialTiles = smCount
       const realQueueTiles = 68
@@ -384,7 +357,10 @@
       }
 
       function buildQueue() {
-        return Array.from({ length: realQueueTiles }, (_, i) => ({ kind: "real", value: i + initialTiles }))
+        return Array.from({ length: realQueueTiles }, (_, i) => ({
+          kind: "real",
+          value: i + initialTiles,
+        }))
       }
 
       function reset() {
@@ -450,7 +426,9 @@
         slotCountEl.textContent = `${cursor}/${queue.length}`
         realDoneEl.textContent = initialTiles + cursor
         invalidDoneEl.textContent = emptyPulls
-        activeSmEl.textContent = workers.every((worker) => worker.stopped) ? "done" : `SM${activeSm}`
+        activeSmEl.textContent = workers.every((worker) => worker.stopped)
+          ? "done"
+          : `SM${activeSm}`
       }
 
       function render() {

@@ -46,10 +46,7 @@ TagList.css = `
 
 .tag-footer > span {
   color: var(--darkgray);
-  font-family: var(--codeFont);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 
 .tags {
@@ -73,10 +70,9 @@ TagList.css = `
 }
 
 a.internal.tag-link {
-  border-radius: 999px;
-  background-color: var(--highlight);
-  padding: 0.2rem 0.48rem;
-  margin: 0 0.1rem;
+  background: none;
+  padding: 0;
+  margin: 0 0.3rem 0 0;
 }
 `
 

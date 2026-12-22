@@ -52,7 +52,7 @@ PublicationNav.css = `
 
 .publication-mark {
   align-items: center;
-  color: var(--dark);
+  color: var(--nav-brand);
   display: inline-flex;
   font-family: var(--headerFont);
   font-size: 1.125rem;
@@ -68,45 +68,35 @@ PublicationNav.css = `
 }
 
 .publication-mark:hover {
-  color: var(--dark) !important;
+  color: var(--nav-brand) !important;
 }
 
 .publication-links {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.25rem 1.1rem;
   justify-content: flex-end;
 }
 
 .publication-links a {
   align-items: center;
-  border: 1px solid var(--editorial-rule, var(--lightgray));
-  border-radius: 6px;
-  color: var(--darkgray);
+  color: var(--nav-ink);
   display: inline-flex;
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   font-weight: 400;
   gap: 0.45rem;
   line-height: 1.2;
-  padding: 0.4rem 0.6rem;
+  padding: 0.4rem 0;
   white-space: nowrap;
 }
 
-.publication-links a:hover {
-  background: color-mix(in srgb, var(--secondary) 12%, transparent);
-  border-color: var(--secondary);
-  color: var(--dark) !important;
-}
-
+.publication-links a:hover,
 .publication-links a[aria-current="page"] {
-  background: color-mix(in srgb, var(--secondary) 10%, transparent);
-  border-color: color-mix(in srgb, var(--secondary) 55%, var(--editorial-rule, var(--lightgray)));
-  color: var(--secondary);
-}
-
-.publication-links .publication-social {
-  background: color-mix(in srgb, var(--secondary) 5%, transparent);
+  color: var(--nav-ink) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 
 .publication-social svg {
@@ -121,7 +111,7 @@ PublicationNav.css = `
 }
 
 .publication-links a:focus-visible {
-  outline: 2px solid var(--secondary);
+  outline: 2px solid var(--nav-ink);
   outline-offset: 4px;
 }
 

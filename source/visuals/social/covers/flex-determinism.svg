@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="286" viewBox="0 0 1080 286">
   <rect width="1080" height="286" rx="10" fill="#222321"/>
   <path d="M540 25V261" stroke="#51564e"/>
-  <g font-family="IBM Plex Sans" font-weight="600" font-size="25">
+  <g font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="25">
     <text x="44" y="54" fill="#d49a77">BEFORE</text>
     <text x="584" y="54" fill="#a4be9f">AFTER</text>
   </g>
-  <g font-family="IBM Plex Sans" font-size="17" fill="#b9c0b4">
+  <g font-family="Inter, system-ui, sans-serif" font-size="17" fill="#b9c0b4">
     <text x="44" y="89">Default reductions</text>
     <text x="584" y="89">Deterministic reductions</text>
   </g>

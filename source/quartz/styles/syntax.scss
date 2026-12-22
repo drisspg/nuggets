@@ -15,3 +15,13 @@ code[data-theme*=" "] span {
 [saved-theme="dark"] code[data-theme*=" "] span {
   color: var(--shiki-dark);
 }
+
+// GitHub Light's comment grey is just under 4.5:1 on the code background.
+:root:not([saved-theme="dark"]) code span[style*="--shiki-light:#6E7781"] {
+  color: #59636e;
+}
+
+// GitHub Dark's comment grey is too dim on black.
+:root[saved-theme="dark"] code span[style*="--shiki-dark:#6A737D"] {
+  color: #9da3ab;
+}

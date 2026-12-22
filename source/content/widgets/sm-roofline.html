@@ -3,15 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+    />
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #141611;
-        --panel: #1c2018;
-        --rule: #3a4338;
-        --text: #ece8df;
-        --muted: #a9b0a4;
-        --accent: #8da07d;
+        color-scheme: light;
+        --bg: #ffffff;
+        --rule: #dedede;
+        --text: #141414;
+        --muted: #5f5f5f;
+        --accent: #527059;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #000000;
+        --rule: #2e2e2e;
+        --text: #ececec;
+        --muted: #a3a3a3;
+        --accent: #7fa58d;
       }
 
       * {
@@ -21,11 +33,7 @@
       body {
         background: var(--bg);
         color: var(--text);
-        font-family:
-          IBM Plex Sans,
-          Inter,
-          system-ui,
-          sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         margin: 0;
       }
 
@@ -38,8 +46,6 @@
       }
 
       svg {
-        background: linear-gradient(180deg, #181b15, #11130f);
-        border: 1px solid var(--rule);
         height: 100%;
         min-height: 360px;
         width: 100%;
@@ -59,13 +65,7 @@
       }
 
       h1 {
-        font-family:
-          IBM Plex Mono,
-          ui-monospace,
-          monospace;
-        font-size: 0.78rem;
-        letter-spacing: 0.13em;
-        text-transform: uppercase;
+        font-size: 1.05rem;
       }
 
       p,
@@ -93,10 +93,7 @@
       output {
         color: var(--text);
         display: block;
-        font-family:
-          IBM Plex Mono,
-          ui-monospace,
-          monospace;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
         font-size: 1.35rem;
       }
 
@@ -117,7 +114,7 @@
   <body>
     <main>
       <svg viewBox="0 0 760 420" role="img" aria-label="A small interactive roofline-style model">
-        <g stroke="#3a4338" stroke-width="1">
+        <g stroke="var(--rule)" stroke-width="1">
           <path d="M80 340H710" />
           <path d="M80 340V40" />
           <path d="M80 280H710" opacity="0.45" />
@@ -125,14 +122,22 @@
           <path d="M80 160H710" opacity="0.45" />
           <path d="M80 100H710" opacity="0.45" />
         </g>
-        <g fill="#a9b0a4" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12">
+        <g
+          fill="var(--muted)"
+          font-family='"JetBrains Mono", ui-monospace, monospace'
+          font-size="12"
+        >
           <text x="80" y="372">arithmetic intensity</text>
           <text x="20" y="54" transform="rotate(-90 20 54)">throughput</text>
         </g>
-        <path id="memory" d="M80 340L710 52" fill="none" stroke="#6f8f7b" stroke-width="3" />
-        <path id="compute" d="M80 92H710" fill="none" stroke="#ece8df" stroke-width="3" />
-        <circle id="point" cx="320" cy="180" r="7" fill="#8da07d" />
-        <g fill="#ece8df" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12">
+        <path id="memory" d="M80 340L710 52" fill="none" stroke="var(--accent)" stroke-width="3" />
+        <path id="compute" d="M80 92H710" fill="none" stroke="var(--text)" stroke-width="3" />
+        <circle id="point" cx="320" cy="180" r="7" fill="var(--accent)" />
+        <g
+          fill="var(--text)"
+          font-family='"JetBrains Mono", ui-monospace, monospace'
+          font-size="12"
+        >
           <text id="label" x="336" y="174">kernel</text>
         </g>
       </svg>
@@ -157,6 +162,20 @@
       </aside>
     </main>
     <script>
+      const host = window.parent === window ? document : window.parent.document
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)")
+      const themeEvents = new AbortController()
+      function syncTheme() {
+        document.documentElement.dataset.theme =
+          host.documentElement.getAttribute("saved-theme") ||
+          (systemTheme.matches ? "dark" : "light")
+      }
+      host.addEventListener("themechange", syncTheme, { signal: themeEvents.signal })
+      systemTheme.addEventListener("change", syncTheme, { signal: themeEvents.signal })
+      window.addEventListener("pagehide", (event) => {
+        if (!event.persisted) themeEvents.abort()
+      })
+      syncTheme()
       const intensity = document.querySelector("#intensity")
       const bandwidth = document.querySelector("#bandwidth")
       const point = document.querySelector("#point")

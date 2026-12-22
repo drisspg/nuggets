@@ -3,43 +3,40 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+    />
     <style>
       :root {
-        color-scheme: light dark;
-        --paper: #faeadc;
-        --paper-2: #f3dfcd;
-        --ink: #18221d;
-        --muted: #7f8178;
-        --rule: #d7cdbc;
-        --panel: rgba(250, 234, 220, 0.88);
-        --panel-2: rgba(243, 223, 205, 0.78);
-        --real: #6f8f7b;
-        --padding: #b55f55;
-        --active: #f0b35a;
-        --canceled: #4f5852;
-        --ray: #f0b35a;
-        --shadow: transparent;
+        color-scheme: light;
+        --ink: #141414;
+        --muted: #5f5f5f;
+        --rule: #dedede;
+        --panel: #f4f4f4;
+        --real: #527059;
+        --padding: #aa413a;
+        --active: #c98a2b;
+        --canceled: #8a8a8a;
+        --ray: #c98a2b;
       }
 
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #1c1c1c;
-          --paper-2: #141414;
-          --ink: #ededed;
-          --muted: #8f918a;
-          --rule: #3a3a3a;
-          --panel: rgba(38, 38, 38, 0.88);
-          --panel-2: rgba(20, 20, 20, 0.82);
-          --real: #7f9f8a;
-          --padding: #a95f58;
-          --active: #d99f57;
-          --canceled: #626b65;
-          --ray: #d99f57;
-          --shadow: transparent;
-        }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #ececec;
+        --muted: #a3a3a3;
+        --rule: #2e2e2e;
+        --panel: #141414;
+        --real: #7fa58d;
+        --padding: #d9756c;
+        --active: #e3a15f;
+        --canceled: #626262;
+        --ray: #e3a15f;
       }
 
-      * { box-sizing: border-box; }
+      * {
+        box-sizing: border-box;
+      }
 
       html,
       body {
@@ -52,7 +49,7 @@
       body {
         background: transparent;
         color: var(--ink);
-        font-family: IBM Plex Sans, Inter, system-ui, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         margin: 0;
         padding: 0;
       }
@@ -61,33 +58,25 @@
         display: grid;
         gap: 0.8rem;
         margin: 0 auto;
-        max-width: 1160px;
       }
 
       h1,
-      p { margin: 0; }
-
-      h1 {
-        font-family: Newsreader, Georgia, serif;
-        font-size: clamp(1.45rem, 3vw, 2.1rem);
-        letter-spacing: -0.02em;
+      p {
+        margin: 0;
       }
 
-      button,
-      .metric,
-      .caption,
-      .legend {
-        font-family: IBM Plex Mono, ui-monospace, monospace;
+      h1 {
+        font-size: 1.4rem;
+        letter-spacing: -0.01em;
+      }
+
+      .metric strong {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
       }
 
       .hero {
-        background: var(--panel);
-        border: 1px solid var(--rule);
-        border-radius: 2px;
-        box-shadow: none;
         display: grid;
         gap: 0.7rem;
-        padding: 0.9rem;
       }
 
       .hero-top,
@@ -100,25 +89,26 @@
         gap: 0.55rem;
       }
 
-      .hero-top { justify-content: space-between; }
+      .hero-top {
+        justify-content: space-between;
+      }
 
       .caption {
         color: var(--muted);
-        font-size: 0.76rem;
+        font-size: 0.875rem;
         line-height: 1.55;
         max-width: 74rem;
       }
 
       button {
-        background: var(--paper-2);
+        background: var(--panel);
         border: 1px solid var(--rule);
-        border-radius: 2px;
+        border-radius: 3px;
         color: var(--ink);
         cursor: pointer;
-        font-size: 0.72rem;
-        letter-spacing: 0.08em;
-        padding: 0.55rem 0.7rem;
-        text-transform: uppercase;
+        font: inherit;
+        font-size: 0.85rem;
+        padding: 0.4rem 0.7rem;
       }
 
       button:hover,
@@ -128,16 +118,13 @@
       }
 
       .metric {
-        background: var(--panel-2);
-        border: 1px solid var(--rule);
-        border-radius: 2px;
         color: var(--muted);
-        font-size: 0.72rem;
-        letter-spacing: 0.04em;
-        padding: 0.42rem 0.58rem;
+        font-size: 0.85rem;
       }
 
-      .metric strong { color: var(--ink); }
+      .metric strong {
+        color: var(--ink);
+      }
 
       .reactor {
         background: transparent;
@@ -160,7 +147,7 @@
         color: var(--muted);
         display: inline-flex;
         gap: 0.35rem;
-        font-size: 0.76rem;
+        font-size: 0.875rem;
       }
 
       .swatch {
@@ -181,12 +168,21 @@
             <button id="reset">Reset</button>
           </div>
         </div>
-        <p class="caption">For large EP we get thousands of padded launch slots. Lets see some pretty colors of the cancellation cascade with and without spray-and-pray on</p>
+        <p class="caption">
+          For large EP we get thousands of padded launch slots. Lets see some pretty colors of the
+          cancellation cascade with and without spray-and-pray on
+        </p>
         <div class="legend">
           <span><i class="swatch" style="background: var(--real)"></i> real prefix</span>
           <span><i class="swatch" style="background: var(--padding)"></i> padded slot</span>
           <span><i class="swatch" style="background: var(--active)"></i> launched padded CTA</span>
-          <span><i class="swatch" style="background: linear-gradient(90deg, hsl(180 48% 52%), hsl(300 48% 56%))"></i> worker-colored cancel fallout</span>
+          <span
+            ><i
+              class="swatch"
+              style="background: linear-gradient(90deg, hsl(180 48% 52%), hsl(300 48% 56%))"
+            ></i>
+            worker-colored cancel fallout</span
+          >
         </div>
         <div class="metrics">
           <span class="metric">visited: <strong id="visited"></strong></span>
@@ -203,6 +199,20 @@
     </main>
 
     <script>
+      const host = window.parent === window ? document : window.parent.document
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)")
+      const themeEvents = new AbortController()
+      function syncTheme() {
+        document.documentElement.dataset.theme =
+          host.documentElement.getAttribute("saved-theme") ||
+          (systemTheme.matches ? "dark" : "light")
+      }
+      host.addEventListener("themechange", syncTheme, { signal: themeEvents.signal })
+      systemTheme.addEventListener("change", syncTheme, { signal: themeEvents.signal })
+      window.addEventListener("pagehide", (event) => {
+        if (!event.persisted) themeEvents.abort()
+      })
+      syncTheme()
       const canvas = document.querySelector("#canvas")
       const ctx = canvas.getContext("2d")
       const toggleEl = document.querySelector("#toggle")
@@ -274,7 +284,14 @@
           state.canceled++
           if (targetOffset % 14 === 0) {
             state.flashes.push({ index: target, worker, age: 0, active: false })
-            state.particles.push({ from: index, to: target, worker, age: 0, life: 26 + Math.random() * 18, wobble: Math.random() * 6.28 })
+            state.particles.push({
+              from: index,
+              to: target,
+              worker,
+              age: 0,
+              life: 26 + Math.random() * 18,
+              wobble: Math.random() * 6.28,
+            })
           }
         }
         return true
@@ -323,7 +340,8 @@
           if (y > canvas.clientHeight - l.size) continue
           const value = state.tiles[i]
           ctx.globalAlpha = value > 0 ? 0.86 : 1
-          ctx.fillStyle = value === -1 ? real : value > 0 ? workerColors[(value - 1) % workerCount] : padding
+          ctx.fillStyle =
+            value === -1 ? real : value > 0 ? workerColors[(value - 1) % workerCount] : padding
           ctx.fillRect(x, y, l.size, l.size)
         }
         ctx.globalAlpha = 1

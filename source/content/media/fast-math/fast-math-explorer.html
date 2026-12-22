@@ -5,53 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fast math, on every float32</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: light;
-    --paper: #f4f0e8; --panel: #eae6de; --ink: #1a2e22; --muted: #6a7a6e; --rule: #d0ccc4;
-    --green: #5f7f67; --amber: #97551c; --red: #aa413a; --mask: #b9b4aa;
+    --paper: #ffffff; --panel: #f4f4f4; --ink: #141414; --muted: #5f5f5f; --rule: #dedede;
+    --green: #527059; --amber: #97551c; --red: #aa413a; --mask: #b9b4aa;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --paper: #0e0e0e; --panel: #161616; --ink: #d4d4d4; --muted: #999999; --rule: #2a2a2a;
+    --paper: #000000; --panel: #141414; --ink: #ececec; --muted: #a3a3a3; --rule: #2e2e2e;
     --green: #6f8f7b; --amber: #e3a15f; --red: #d36b62; --mask: #4a4a4a;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
   main { max-width: 1060px; margin: 0 auto; padding: 40px 24px 72px; }
-  .mono, code { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .mono, code { font-family: "JetBrains Mono", ui-monospace, monospace; }
   code { font-size: 0.86em; background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; }
   h1 { font-size: 1.7rem; font-weight: 600; margin: 0 0 6px; }
   h2 { font-size: 1.3rem; font-weight: 600; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
   .lede { color: var(--muted); margin: 0 0 22px; max-width: 780px; }
   p { max-width: 780px; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0; }
-  .bar .k { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); min-width: 64px; }
+  .bar .k { font-size: 13px; color: var(--muted); min-width: 64px; }
   .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
   .seg button, .tool { appearance: none; border: 0; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
-  .seg button { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; padding: 5px 10px; border-right: 1px solid var(--rule); }
+  .seg button { font-family: "JetBrains Mono", monospace; font-size: 12.5px; padding: 5px 10px; border-right: 1px solid var(--rule); }
   .seg button:last-child { border-right: 0; }
   .seg button[aria-checked="true"] { color: var(--amber); box-shadow: inset 0 -2px 0 var(--amber); }
   button:focus-visible, canvas:focus-visible, tr:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
   .tool { border: 1px solid var(--rule); border-radius: 3px; padding: 5px 10px; font-size: 13px; }
   .spacer { flex: 1; }
-  .figure { border: 1px solid var(--rule); border-radius: 2px; background: var(--panel); padding: 14px; }
+  .figure { padding: 0; }
   .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
   .side { min-width: 0; }
-  .side h3 { font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 6px; font-weight: 600; }
+  .side h3 { font-family: "JetBrains Mono", monospace; font-size: 14px; margin: 0 0 6px; font-weight: 600; }
   .side h3 .tag { display: inline-block; min-width: 18px; text-align: center; border: 1px solid currentColor; border-radius: 2px; margin-right: 6px; }
   .sideA h3 { color: var(--green); } .sideB h3 { color: var(--red); }
   canvas.heat { display: block; width: 100%; height: auto; cursor: crosshair; }
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 0; }
-  .card { border: 1px solid var(--rule); border-radius: 2px; padding: 6px 8px; background: var(--paper); }
-  .card .k { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .card .v { font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 600; }
+  .card { padding: 6px 0; }
+  .card .k { font-size: 12.5px; color: var(--muted); }
+  .card .v { font-family: "JetBrains Mono", monospace; font-size: 17px; font-weight: 600; }
   .v.green { color: var(--green); } .v.red { color: var(--red); } .v.amber { color: var(--amber); }
-  .ptx { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 8px; margin-top: 6px; color: var(--ink); word-break: break-word; min-height: 2.4em; }
+  .ptx { font-family: "JetBrains Mono", monospace; font-size: 11.5px; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 8px; margin-top: 6px; color: var(--ink); word-break: break-word; min-height: 2.4em; }
   .ptx .k { color: var(--muted); }
   .ptx .hot { color: var(--amber); font-weight: 600; }
-  .cell { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 10px; display: block; }
+  .cell { font-family: "JetBrains Mono", monospace; font-size: 12.5px; margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 10px; display: block; }
   .bits { display: flex; gap: 1px; flex-wrap: nowrap; }
   .bits span { width: 15px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; border: 1px solid var(--rule); background: var(--paper); border-radius: 1px; transition: background .25s, color .25s; }
   .bits span.s { color: var(--red); } .bits span.e { color: var(--green); } .bits span.m { color: var(--ink); } .bits span.x { color: var(--muted); }
@@ -61,19 +61,19 @@
   .bitlab { display: flex; gap: 1px; font-size: 10px; color: var(--muted); letter-spacing: 0.05em; margin-top: 2px; }
   .cellread div { margin-bottom: 2px; }
   .cellread .a { color: var(--green); } .cellread .b { color: var(--red); }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); margin-top: 10px; }
   .legend canvas { vertical-align: middle; border: 1px solid var(--rule); }
   .sw { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--rule); vertical-align: -2px; margin-right: 4px; }
   .caption { color: var(--muted); font-size: 0.85rem; margin: 8px 2px 0; max-width: 900px; }
-  svg text { font-family: "IBM Plex Mono", monospace; fill: var(--muted); font-size: 10px; }
+  svg text { font-family: "JetBrains Mono", monospace; fill: var(--muted); font-size: 10px; }
   svg .grid { stroke: var(--rule); stroke-width: 1; }
   svg .lineA { fill: none; stroke: var(--green); stroke-width: 2.4; opacity: 0.9; }
   svg .lineB { fill: none; stroke: var(--red); stroke-width: 1.3; stroke-dasharray: 4 3; }
   svg .xh { stroke: var(--amber); stroke-width: 1; stroke-dasharray: 3 3; }
   svg .xhdot { fill: var(--amber); }
   table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-  th, td { border-bottom: 1px solid var(--rule); padding: 4px 8px; text-align: right; font-family: "IBM Plex Mono", monospace; white-space: nowrap; }
-  th { color: var(--muted); font-weight: 400; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 4px 8px; text-align: right; font-family: "JetBrains Mono", monospace; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 400; font-size: 12px; }
   td:first-child, th:first-child, td:nth-child(2), th:nth-child(2) { text-align: left; }
   tbody tr { cursor: pointer; }
   tbody tr:hover, tbody tr.sel { background: color-mix(in srgb, var(--amber) 10%, var(--panel)); }
@@ -86,15 +86,15 @@
   .seg button.two .bn { font-size: 12.5px; }
   .seg button.two .bi { font-size: 10.5px; color: var(--muted); }
   .seg button.two[aria-checked="true"] .bi { color: var(--amber); }
-  .instr { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink); margin: 0 0 6px; }
+  .instr { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--ink); margin: 0 0 6px; }
   td .u { color: var(--muted); font-size: 11px; margin-left: 6px; }
-  pre.code { font-family: "IBM Plex Mono", monospace; font-size: 12px; line-height: 1.45; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 9px; margin: 2px 0 6px; white-space: pre-wrap; word-break: break-word; height: 5.6em; overflow: auto; box-sizing: border-box; }
-  .srclab { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 2px; }
-  .zoombar { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--muted); margin: -4px 0 8px; display: flex; gap: 10px; align-items: center; min-height: 26px; }
+  pre.code { font-family: "JetBrains Mono", monospace; font-size: 12px; line-height: 1.45; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 9px; margin: 2px 0 6px; white-space: pre-wrap; word-break: break-word; height: 5.6em; overflow: auto; box-sizing: border-box; }
+  .srclab { font-size: 13px; color: var(--muted); margin: 10px 0 2px; }
+  .zoombar { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--muted); margin: -4px 0 8px; display: flex; gap: 10px; align-items: center; min-height: 26px; }
   .zoombar .tool { font-size: 11.5px; padding: 2px 8px; }
-  .ptxhead { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink); margin: 0 0 2px; height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ptxhead { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--ink); margin: 0 0 2px; height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .side h3 { height: 1.6em; white-space: nowrap; overflow: hidden; }
-  pre.ptxview { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; line-height: 1.45; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 9px; margin: 0 0 4px; height: 18em; overflow: auto; white-space: pre; }
+  pre.ptxview { font-family: "JetBrains Mono", monospace; font-size: 11.5px; line-height: 1.45; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 9px; margin: 0 0 4px; height: 18em; overflow: auto; white-space: pre; }
   pre.ptxview .po { color: var(--ink); font-weight: 600; }
   pre.ptxview .pm { color: var(--ink); }
   pre.ptxview .ph { color: var(--amber); font-weight: 600; }
@@ -105,24 +105,24 @@
   #rick[hidden] { display: none; }
   .embedded #rick { align-items: start; padding-top: 120px; }  /* the frame is page-height; keep the card near the controls */
   .rickcard { background: var(--panel); border: 1px solid var(--amber); border-radius: 3px; padding: 10px; width: min(720px, 92vw); }
-  .rickhead { display: flex; justify-content: space-between; align-items: center; font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--amber); margin-bottom: 8px; }
+  .rickhead { display: flex; justify-content: space-between; align-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--amber); margin-bottom: 8px; }
   .rickframe { aspect-ratio: 16 / 9; }
   .rickframe iframe { width: 100%; height: 100%; border: 0; }
-  .refchip { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; border: 1px solid var(--amber); border-radius: 3px; padding: 4px 10px; color: var(--ink); }
+  .refchip { font-family: "JetBrains Mono", monospace; font-size: 12.5px; border: 1px solid var(--amber); border-radius: 3px; padding: 4px 10px; color: var(--ink); }
   .refchip b { color: var(--amber); font-weight: 600; }
   .muted { color: var(--muted); } .small { font-size: 12.5px; }
   details > summary { cursor: pointer; list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
-  details > summary::before { content: "▸ "; color: var(--amber); font-family: "IBM Plex Mono", monospace; }
+  details > summary::before { content: "▸ "; color: var(--amber); font-family: "JetBrains Mono", monospace; }
   details[open] > summary::before { content: "▾ "; }
-  .ctl { border: 1px solid var(--rule); border-radius: 2px; background: var(--panel); padding: 12px 14px; margin: 8px 0 14px; display: grid; gap: 12px; }
+  .ctl { padding: 0; margin: 14px 0 26px; display: grid; gap: 12px; }
   .ctlrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .ctlpair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
   .ctlcol { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-  .ctl .k { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); min-width: 64px; padding-top: 6px; }
+  .ctl .k { font-size: 13px; color: var(--muted); min-width: 64px; padding-top: 6px; }
   .ctlcol .k { min-width: 18px; }
-  .seg.stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); flex: 1; }
-  .seg.stack button { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); text-align: left; }
+  .seg.stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; border: 0; flex: 1; }
+  .seg.stack button { border: 0; border-radius: 3px; text-align: left; }
   @media (max-width: 860px) { .ctlpair { grid-template-columns: 1fr; } }
   details.ptxd { margin-top: 6px; font-size: 12px; color: var(--muted); }
   details.cover { margin-top: 10px; font-size: 13px; }
@@ -149,12 +149,12 @@
   </div>
 
   <div class="ctl" id="ctl">
-    <div class="ctlrow"><span class="k">function</span><div class="seg" role="radiogroup" aria-label="Function" id="ops"></div></div>
+    <div class="ctlrow"><span class="k">Function</span><div class="seg" role="radiogroup" aria-label="Function" id="ops"></div></div>
     <div class="ctlpair">
       <div class="ctlcol"><span class="k" style="color:var(--green)">A</span><div class="seg stack" role="radiogroup" aria-label="Implementation A" id="selA"></div></div>
       <div class="ctlcol"><span class="k" style="color:var(--red)">B</span><div class="seg stack" role="radiogroup" aria-label="Implementation B" id="selB"></div></div>
     </div>
-    <div class="ctlrow"><span class="k">color</span><div class="seg" role="radiogroup" aria-label="Metric" id="metric"></div></div>
+    <div class="ctlrow"><span class="k">Color</span><div class="seg" role="radiogroup" aria-label="Metric" id="metric"></div></div>
   </div>
 
   <div class="figure" id="fig">
@@ -299,7 +299,7 @@
     if (u === 0) return C.paper;                       // matches reference: no fill
     if (u <= 3) return mix(C.paper, C.green, [0, 0.4, 0.68, 0.95][u]);
     const t = Math.min(1, (Math.log2(u) - 2) / 29);    // 4 ULP .. 2^31 ULP
-    return mix(C.paper, C.red, 0.25 + 0.75 * t);
+    return mix(C.paper, C.red, 0.4 + 0.6 * t);
   }
   const colorWrong = (code) => (code === 0 ? C.paper : mix(C.paper, C.ink, 0.12 + 0.78 * (code / 255)));
 
@@ -337,11 +337,11 @@
   // Diff mode: how much worse this cell's max error is than the other implementation's, in log2 steps.
   const lg = (code) => (code === 255 ? 33 : Math.log2(1 + ulpOf(code)));
   const worse = (si, oi, idx) => lg(ULP[si * cell + idx]) - lg(ULP[oi * cell + idx]);
-  const colorWorse = (w) => (w <= 0 ? C.paper : mix(C.paper, C.red, 0.3 + 0.7 * Math.min(1, w / 31)));
+  const colorWorse = (w) => (w <= 0 ? C.paper : mix(C.paper, C.red, 0.4 + 0.6 * Math.min(1, w / 31)));
   function drawHeat(cv, si, rowLimit, other) {
     const g = cv.getContext("2d");
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = css(C.panel); g.fillRect(0, 0, W, H);
+    g.fillStyle = css(C.paper); g.fillRect(0, 0, W, H);
     const src = metric === "ulp" ? ULP : WRONG, col = metric === "ulp" ? colorULP : colorWrong;
     const diff = metric === "diff";
     const nRows = view.e1 - view.e0 + 1, shown = Math.ceil((rowLimit / 256) * nRows);
@@ -358,7 +358,7 @@
       g.strokeRect(x0 - 0.5, TOP - 0.5, HALF_W + 1, PLOT_H + 1);
       g.globalAlpha = 1; g.strokeStyle = css(C.rule);
       if (isFull()) for (const y of [yTop(1) + rowH(1), yTop(255) + rowH(255)]) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + HALF_W, y); g.stroke(); }
-      g.fillStyle = css(C.muted); g.font = "10px 'IBM Plex Mono', monospace"; g.textAlign = "center";
+      g.fillStyle = css(C.muted); g.font = "10px 'JetBrains Mono', monospace"; g.textAlign = "center";
       g.fillText(s === 0 ? "+x" : "−x", x0 + HALF_W / 2, TOP - 5);
       g.textAlign = "left"; g.fillText(mantLabel(view.c0), x0, H - 8);
       g.textAlign = "right"; g.fillText(mantLabel(view.c1 + 1), x0 + HALF_W, H - 8);
@@ -733,7 +733,7 @@
     themeBtn.textContent = root.dataset.theme === "dark" ? "Light" : "Dark";
     if (embedded) {
       const palette = window.parent.getComputedStyle(host.documentElement);
-      const tokens = { paper: "--light", panel: "--editorial-code", ink: "--dark", muted: "--gray", rule: "--editorial-rule", green: "--secondary" };
+      const tokens = { paper: "--light", panel: "--editorial-code", ink: "--dark", muted: "--gray", rule: "--editorial-rule", green: "--figure-green" };
       for (const [name, src] of Object.entries(tokens)) {
         const v = palette.getPropertyValue(src).trim();
         if (/^#[0-9a-f]{6}$/i.test(v)) root.style.setProperty(`--${name}`, v);  // canvas colors need hex

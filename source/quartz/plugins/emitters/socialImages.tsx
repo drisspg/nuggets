@@ -7,11 +7,11 @@ import { QuartzPluginData } from "../vfile"
 import { SOCIAL_HEIGHT, SOCIAL_WIDTH, SocialMetadata, socialMetadata } from "../../util/social"
 import { write } from "./helpers"
 
-const paper = "#f4f0e8"
-const ink = "#1a2e22"
-const green = "#5f7f67"
-const amber = "#b98049"
-const rule = "#d0ccc4"
+const paper = "#ffffff"
+const ink = "#141414"
+const green = "#527059"
+const amber = "#c98a2b"
+const rule = "#dedede"
 
 const dataImage = (svg: string) =>
   `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
@@ -83,13 +83,13 @@ function illustration(kind: SocialMetadata["artwork"]) {
 
 // Font bytes are bundled with the source: image generation needs no network or system fonts.
 const assets = Promise.all([
-  fs.readFile("quartz/fonts/IBMPlexSans-Regular.ttf"),
-  fs.readFile("quartz/fonts/IBMPlexSans-SemiBold.ttf"),
+  fs.readFile("quartz/fonts/Inter-Regular.ttf"),
+  fs.readFile("quartz/fonts/Inter-Bold.ttf"),
   fs.readFile("quartz/static/icon.svg", "utf8"),
 ])
 
 export async function renderSocialImage(card: SocialMetadata) {
-  const [regular, semibold, icon] = await assets
+  const [regular, bold, icon] = await assets
   const titleSize = card.title.length > 70 ? 50 : card.title.length > 45 ? 58 : 72
   const svg = await satori(
     (
@@ -101,28 +101,23 @@ export async function renderSocialImage(card: SocialMetadata) {
           height: "100%",
           background: paper,
           color: ink,
-          fontFamily: "Plex",
+          fontFamily: "Inter",
           padding: "48px 60px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <img src={dataImage(icon)} width={42} height={42} />
-            <span style={{ fontSize: 27, fontWeight: 600, letterSpacing: 3 }}>
-              {card.site.toUpperCase()}
-            </span>
+            <span style={{ fontSize: 29, fontWeight: 700, letterSpacing: -0.5 }}>{card.site}</span>
           </div>
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 10,
-              fontSize: 16,
-              letterSpacing: 2,
-              color: green,
+              fontSize: 20,
+              color: "#5f5f5f",
             }}
           >
-            <div style={{ width: 7, height: 7, borderRadius: 7, background: amber }} />
             {card.section}
           </div>
         </div>
@@ -139,7 +134,7 @@ export async function renderSocialImage(card: SocialMetadata) {
             <div
               style={{
                 fontSize: card.title.length > 60 ? 50 : 62,
-                fontWeight: 600,
+                fontWeight: 700,
                 lineHeight: 1.05,
                 letterSpacing: -1.7,
                 textWrap: "balance",
@@ -160,7 +155,7 @@ export async function renderSocialImage(card: SocialMetadata) {
               <div
                 style={{
                   fontSize: titleSize,
-                  fontWeight: 600,
+                  fontWeight: 700,
                   lineHeight: 1.06,
                   letterSpacing: -2.2,
                   textWrap: "balance",
@@ -175,7 +170,7 @@ export async function renderSocialImage(card: SocialMetadata) {
                   maxWidth: 628,
                   fontSize: 24,
                   lineHeight: 1.35,
-                  color: "#526558",
+                  color: "#5f5f5f",
                 }}
               >
                 {card.description}
@@ -190,8 +185,8 @@ export async function renderSocialImage(card: SocialMetadata) {
       width: SOCIAL_WIDTH,
       height: SOCIAL_HEIGHT,
       fonts: [
-        { name: "Plex", data: regular, weight: 400, style: "normal" },
-        { name: "Plex", data: semibold, weight: 600, style: "normal" },
+        { name: "Inter", data: regular, weight: 400, style: "normal" },
+        { name: "Inter", data: bold, weight: 700, style: "normal" },
       ],
     },
   )

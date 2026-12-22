@@ -6,7 +6,7 @@
 @use "../components/styles/codeAnnotations.scss";
 @use "../components/styles/notebookCells.scss";
 
-// ─── Frontier Editorial design tokens ─────────────────────────────────────
+// ─── Nugget design tokens ─────────────────────────────────────
 // Single source of truth for site styling. Edit values here and they
 // propagate everywhere downstream.
 //
@@ -20,33 +20,46 @@
 
   // Surfaces & rules
   --editorial-rule: var(--lightgray);
-  --editorial-panel: #ece8e0;
-  --editorial-code: #eae6de;
+  --editorial-panel: #f4f4f4;
+  --editorial-code: #f5f5f5;
   --editorial-shadow: none;
-  --heading-color: #3a4a3e;
+  --heading-color: var(--dark);
+
+  // Ochre marks the site itself: header, link underlines, quotes. Diagrams keep their
+  // own green so a change of site colour never changes what a figure means.
+  --accent: #c98a2b;
+  --accent-tint: color-mix(in srgb, var(--accent) 12%, var(--light));
+  --figure-green: #527059;
+
+  // Header
+  --nav-bg: var(--accent);
+  --nav-ink: #141414;
+  --nav-brand: #141414;
   --editorial-muted: color-mix(in srgb, var(--gray) 85%, var(--dark));
 
   // Callout palette
-  --callout-color-result: var(--secondary);
+  --callout-color-result: var(--figure-green);
   --callout-color-protocol: var(--tertiary);
-  --callout-color-caveat: #9a704f;
-  --callout-bg-result: color-mix(in srgb, var(--secondary) 10%, transparent);
+  --callout-color-caveat: #875f40;
+  --callout-bg-result: color-mix(in srgb, var(--figure-green) 14%, transparent);
   --callout-bg-protocol: color-mix(in srgb, var(--tertiary) 10%, transparent);
   --callout-bg-caveat: rgba(154, 112, 79, 0.08);
-  --callout-border-result: color-mix(in srgb, var(--secondary) 42%, transparent);
-  --callout-border-protocol: color-mix(in srgb, var(--tertiary) 42%, transparent);
-  --callout-border-caveat: rgba(154, 112, 79, 0.34);
 
   // Prose rhythm
-  --prose-size: 1rem;
+  --prose-size: 1.0625rem;
   --prose-leading: 1.6;
 }
 
 :root[saved-theme="dark"] {
   color-scheme: dark;
-  --editorial-panel: #0a0a0a;
-  --editorial-code: #161616;
-  --heading-color: #999999;
+  --editorial-panel: #121212;
+  --editorial-code: #121212;
+  --accent: #e0a94f;
+  --figure-green: #7fa58d;
+  --callout-color-caveat: #d09a6c;
+  --nav-bg: var(--light);
+  --nav-ink: var(--dark);
+  --nav-brand: var(--accent);
 }
 
 html {
@@ -54,9 +67,7 @@ html {
 }
 
 body {
-  font-feature-settings:
-    "kern" 1,
-    "ss01" 1;
+  font-feature-settings: "kern" 1;
 }
 
 .page {
@@ -105,8 +116,11 @@ body {
 
 .page > #quartz-body .page-header > header {
   align-items: center;
-  background: var(--editorial-panel);
-  border-bottom: 1px solid var(--editorial-rule);
+  background: var(--nav-bg);
+  // Paint the bar and its rule to the window edges without widening the header.
+  // Do not clip here: the search overlay is a fixed child of this element.
+  border-bottom: 3px solid var(--accent);
+  border-image: linear-gradient(to top, var(--accent) 3px, var(--nav-bg) 3px) fill 0 / 0 / 0 100vmax;
   gap: 1rem;
   margin: 0 calc(-1 * clamp(1rem, 3vw, 3rem));
   min-height: 3.5rem;
@@ -124,17 +138,25 @@ body {
 }
 
 .search > .search-button {
-  background: var(--light);
-  border: 1px solid transparent;
-  border-radius: 2px;
-  color: var(--gray);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--nav-ink) 55%, transparent);
+  border-radius: 0;
+  color: var(--nav-ink);
   font-family: var(--bodyFont);
   font-size: 0.875rem;
   height: 2rem;
+
+  > p {
+    color: inherit;
+  }
+
+  svg .search-path {
+    stroke: var(--nav-ink);
+  }
 }
 
 .search > .search-button:hover {
-  border-color: var(--secondary);
+  border-color: var(--nav-ink);
 }
 
 .darkmode {
@@ -147,7 +169,7 @@ body {
 }
 
 .darkmode svg {
-  fill: var(--darkgray);
+  fill: var(--nav-ink);
   height: 16px;
   left: 7px;
   top: 7px;
@@ -156,6 +178,10 @@ body {
 
 .center article {
   max-width: none;
+}
+
+.post-banner {
+  margin-inline: 0;
 }
 
 article p,
@@ -175,7 +201,6 @@ article.sidenotes {
 .sidenote-ref:empty::after {
   color: var(--secondary);
   content: counter(sidenote);
-  font-family: var(--codeFont);
   font-size: 0.68em;
   font-weight: 700;
   margin-left: 0.12em;
@@ -183,8 +208,7 @@ article.sidenotes {
 }
 
 .sidenote {
-  background: var(--editorial-panel);
-  border-left: 2px solid var(--secondary);
+  background: var(--accent-tint);
   color: var(--gray);
   display: block;
   font-size: 0.84rem;
@@ -196,7 +220,6 @@ article.sidenotes {
 .sidenote::before {
   color: var(--secondary);
   content: counter(sidenote) ". ";
-  font-family: var(--codeFont);
   font-weight: 700;
 }
 
@@ -352,13 +375,11 @@ article.sidenotes :is(p, li):has(.sidenote-hover, .sidenote-pair) {
 }
 
 article h2 {
-  border-bottom: 1px solid var(--editorial-rule);
-  font-size: 1.5625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.4;
-  margin-top: 2.4em;
-  padding-bottom: 0.3em;
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin-top: 2.2em;
 }
 
 article > h2:first-child {
@@ -366,15 +387,23 @@ article > h2:first-child {
 }
 
 article h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  line-height: 1.5;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
   margin-top: 2rem;
 }
 
 article a {
   font-weight: inherit;
+}
+
+article a:not([role="anchor"], .tag-link, .colab-badge, :has(> img)) {
+  color: var(--dark);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 article a:hover,
@@ -397,14 +426,12 @@ article.all-notes > ul:first-of-type li {
 }
 
 article.all-notes > ul:first-of-type a.internal {
-  color: color-mix(in srgb, var(--secondary) 80%, var(--dark));
   font-weight: 700;
 }
 
 blockquote:not(.callout) {
-  background: var(--editorial-panel);
-  border: 1px solid var(--editorial-rule);
-  border-left: 3px solid var(--secondary);
+  background: var(--accent-tint);
+  border: 0;
   color: var(--dark);
   margin: 1.75rem 0;
   padding: 0.5rem 1.25rem;
@@ -412,39 +439,32 @@ blockquote:not(.callout) {
 
 .callout {
   --color: var(--secondary);
-  --border: var(--editorial-rule);
   --bg: var(--editorial-panel);
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--color);
-  border-radius: 2px;
+  border: 0;
+  border-radius: 0;
   margin: 1.75rem 0;
   padding: 0 1.1rem;
 }
 
 .callout[data-callout="result"] {
   --color: var(--callout-color-result);
-  --border: var(--callout-border-result);
   --bg: var(--callout-bg-result);
 }
 
 .callout[data-callout="protocol"] {
   --color: var(--callout-color-protocol);
-  --border: var(--callout-border-protocol);
   --bg: var(--callout-bg-protocol);
 }
 
 .callout[data-callout="caveat"] {
   --color: var(--callout-color-caveat);
-  --border: var(--callout-border-caveat);
   --bg: var(--callout-bg-caveat);
 }
 
 .callout-title {
-  font-family: var(--codeFont);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 figure[data-rehype-pretty-code-figure] {
@@ -452,21 +472,20 @@ figure[data-rehype-pretty-code-figure] {
 }
 
 figure[data-rehype-pretty-code-figure] > [data-rehype-pretty-code-title] {
-  background: var(--dark);
-  border: 1px solid var(--dark);
-  border-radius: 2px 2px 0 0;
-  color: var(--light);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  background: var(--editorial-code);
+  border: 0;
+  border-radius: 0;
+  color: var(--dark);
+  font-size: 0.85rem;
+  font-weight: 700;
   margin-bottom: 0;
-  padding: 0.35rem 0.65rem;
-  text-transform: uppercase;
+  padding: 0.5rem 0.95rem 0;
 }
 
 pre {
   background: var(--editorial-code) !important;
-  border: 1px solid var(--editorial-rule);
-  border-radius: 2px;
+  border: 0;
+  border-radius: 0;
   box-shadow: var(--editorial-shadow);
   margin: 1.75rem 0;
 }
@@ -489,13 +508,12 @@ pre > code > [data-line]::before {
 code:not(pre code) {
   background: var(--editorial-code);
   border: 0;
-  border-radius: 2px;
+  border-radius: 0;
   color: var(--dark);
   padding: 0.08rem 0.28rem;
 }
 
 .table-container {
-  border: 1px solid var(--editorial-rule);
   margin: 1.75rem 0;
 }
 
@@ -505,17 +523,18 @@ code:not(pre code) {
 }
 
 th {
-  background: var(--editorial-panel);
-  border-bottom: 1px solid var(--editorial-rule);
+  border-bottom: 2px solid var(--dark);
   color: var(--dark);
-  font-family: var(--codeFont);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.92rem;
+  font-weight: 700;
 }
 
 tr {
   border-bottom: 1px solid var(--editorial-rule);
+}
+
+article iframe {
+  box-sizing: border-box;
 }
 
 article img,
@@ -530,9 +549,7 @@ figcaption,
 .widget-caption {
   color: var(--gray);
   display: block;
-  font-family: var(--codeFont);
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
+  font-size: 0.9rem;
   line-height: 1.5;
   margin-top: 0.65rem;
 }
@@ -550,9 +567,7 @@ figcaption,
 .page article p:has(> img) > em {
   color: var(--gray) !important;
   display: block;
-  font-family: var(--codeFont);
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
+  font-size: 0.9rem;
   line-height: 1.5;
   margin-top: 0.65rem;
 }
@@ -598,6 +613,14 @@ iframe.pdf,
   min-height: 620px;
 }
 
+// Side by side the panels are far shorter than when they stack.
+@media all and (min-width: 1000px) {
+  .widget-frame[src*="ulp-binades"] {
+    height: 960px;
+    min-height: 960px;
+  }
+}
+
 .interactive-widget {
   margin: 2rem 0;
 }
@@ -633,16 +656,14 @@ iframe.pdf,
   border: 1px solid var(--editorial-rule);
   border-bottom: 0;
   display: flex;
-  font-family: var(--codeFont);
   justify-content: space-between;
   padding: 0.5rem 0.65rem;
 }
 
 .widget-label {
-  color: var(--secondary);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  color: var(--dark);
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .widget-actions {
@@ -653,9 +674,7 @@ iframe.pdf,
 .widget-actions a {
   border: 0;
   color: var(--gray);
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.9rem;
 }
 
 .widget-actions a:hover {
@@ -721,10 +740,9 @@ button#toc .fold {
 }
 
 footer {
-  border-top: 1px solid var(--editorial-rule);
   color: var(--gray);
-  font-family: var(--codeFont);
-  font-size: 0.75rem;
+  font-size: 0.9rem;
+  opacity: 1;
   margin-top: 4rem;
   padding-top: 1rem;
 }
@@ -754,7 +772,6 @@ footer {
   // Keep margin notes in one flow so a tall note pushes the next one down.
   .sidenote:not(.sidenote--hover-media) {
     background: transparent;
-    border-left: 0;
     border-top: 1px solid var(--editorial-rule);
     clear: right;
     float: right;
