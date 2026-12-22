@@ -2,6 +2,8 @@
 
 Static site for publishing Obsidian notes through Quartz and GitHub Pages.
 
+https://drisspg.github.io/nuggets/
+
 ## Edit Content
 - Update Markdown notes in `source/content`. Each note needs frontmatter with at least `title:` and `date:` (ISO `YYYY-MM-DD`); set `draft: true` to exclude one from the site.
 - `source/content/All Notes.md` is auto-generated from frontmatter — do not edit by hand. A pre-commit hook regenerates and stages it on every commit, and CI regenerates it during builds.
