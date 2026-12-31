@@ -381,7 +381,7 @@ th {
     padding: 20px;
   }
   #sheet {
-    font-size: 12px;
+    font-size: 15px;
   }
   .toolbar {
     bottom: 3%;
@@ -635,6 +635,81 @@ th {
 .pocket {
   fill: #caa779;
   stroke: #564531;
+}
+@media screen and (max-width: 780px) {
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--paper);
+  }
+  #scene {
+    top: 60px;
+  }
+  #units button,
+  #share,
+  #sheet .sheet-actions button {
+    min-height: 40px;
+  }
+  #units button {
+    min-width: 36px;
+  }
+  #sheet .sheet-actions button {
+    flex: 1;
+    font-size: 14px;
+    padding: 9px 4px;
+  }
+  .sheet-actions h1 {
+    width: 100%;
+  }
+  .spec {
+    font-size: 13px;
+    margin: 10px 0 12px;
+  }
+  .summary-grid th {
+    font-size: 13px;
+  }
+  .summary-grid td,
+  .summary-grid th {
+    padding: 9px 3px;
+  }
+  .summary-grid td:not(:first-child) {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--green);
+  }
+  .summary-grid td:last-child,
+  .summary-grid th:last-child {
+    text-align: right;
+  }
+  .summary-grid table:first-child td:nth-child(2),
+  .summary-grid table:first-child th:nth-child(2) {
+    text-align: center;
+  }
+  .section-view {
+    padding: 14px;
+  }
+  .section-view svg text {
+    font-size: 18px;
+  }
+  #sheet .drawing svg {
+    font-size: 22px;
+  }
+  #sheet .end-section svg {
+    font-size: 20px;
+  }
+  #sheet .drawing h3 {
+    margin: 18px 0 0;
+  }
+}
+@media screen and (max-width: 360px) {
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .summary-grid td:not(:first-child) {
+    font-size: 14px;
+  }
 }
 @media print {
   #sheet {

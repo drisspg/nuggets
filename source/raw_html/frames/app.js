@@ -98,11 +98,12 @@ function read() {
   }
   return state
 }
+const cutsRequested = () => new URLSearchParams(location.search).has("cuts")
 let d = read(),
   scale = 1,
   yaw = 0,
   pitch = 0,
-  plan = false
+  plan = cutsRequested()
 function number(n) {
   if (d.mm) return +(n * 25.4).toFixed(4)
   for (let den = 1; den <= 64; den *= 2) {
@@ -467,8 +468,11 @@ function position() {
 }
 function saveLink() {
   const link = hash()
-  if ((location.hash || link !== "#2") && location.hash !== link)
-    history.replaceState(null, "", link)
+  const url = new URL(location.href)
+  if (plan && !url.searchParams.has("cuts")) url.search += url.search ? "&cuts" : "cuts"
+  if (!plan && url.searchParams.has("cuts")) url.searchParams.delete("cuts")
+  url.hash = link === "#2" ? "" : link
+  if (url.href !== location.href) history.replaceState(null, "", url)
 }
 function sizingSummary(g) {
   if (d.basis !== independent)
@@ -516,12 +520,16 @@ function update({ preview = false } = {}) {
   if (lit) renderer.upload($("front"), woods[d.wood].image)
   position()
 }
-function show(value) {
-  plan = value
+function syncView() {
   $("sheet").hidden = !plan
   $("scene").hidden = plan
   $("studio").setAttribute("aria-pressed", !plan)
   $("cuts").setAttribute("aria-pressed", plan)
+}
+function show(value) {
+  plan = value
+  syncView()
+  window.scrollTo(0, 0)
   update()
 }
 $("cuts").onclick = () => show(true)
@@ -606,7 +614,6 @@ $("reset").onclick = () => {
   editor.load(null)
   scale = 1
   yaw = pitch = 0
-  history.replaceState(null, "", location.pathname)
   controls()
 }
 $("share").onclick = async () => {
@@ -620,11 +627,14 @@ $("share").onclick = async () => {
   }
 }
 $("share").title = "Copy design link • uploaded artwork stays private"
-window.onhashchange = () => {
+window.onpopstate = () => {
+  plan = cutsRequested()
+  syncView()
   d = read()
   editor.load(null)
   controls()
 }
 const refresh = overlay({ fields, number, update })
 new ResizeObserver(position).observe($("view"))
+syncView()
 controls()
