@@ -1,4 +1,4 @@
-import { cropBox, dragCrop, initialCrop, maxZoom } from "./crop.js"
+import { cropBox, dragCrop, drawLeveled, initialCrop, maxZoom } from "./crop.js"
 import { cutout } from "./cutout.js"
 
 const $ = (id) => document.getElementById(id)
@@ -10,11 +10,11 @@ export function photoEditor(update, saveLink) {
     preview = $("crop-photo")
   const sliders = ["zoom", "panX", "panY"]
   $("crop-zoom").max = maxZoom
-  let photo, masked, drawn, rotation, design, box, drag
+  let photo, masked, drawn, rotation, tilt, design, box, drag
   let pending
   function load(image) {
     pending = null
-    if (photo) Object.assign(design, initialCrop)
+    if (photo) Object.assign(design, initialCrop, { tilt: 0 })
     photo?.close()
     photo = image
     masked = drawn = drag = null
@@ -43,7 +43,7 @@ export function photoEditor(update, saveLink) {
     update()
   }
   $("clear").onclick = () => {
-    Object.assign(design, initialCrop)
+    Object.assign(design, initialCrop, { tilt: 0 })
     update()
   }
   $("crop-done").onclick = () => {
@@ -58,6 +58,22 @@ export function photoEditor(update, saveLink) {
       update({ preview: true })
     }
     input.onchange = saveLink
+  }
+  for (const id of ["tilt", "tilt-value"]) {
+    const input = $(id)
+    input.oninput = () => {
+      if (!input.value || !Number.isFinite(+input.value)) return
+      design.tilt = Math.round(Math.max(-45, Math.min(45, +input.value)) * 10) / 10
+      update({ preview: true })
+    }
+    input.onchange = () => {
+      input.value = design.tilt
+      saveLink()
+    }
+  }
+  $("level").onclick = () => {
+    design.tilt = 0
+    update()
   }
   $("float-photo").onclick = () => $("mount").lastElementChild.click()
   function removeBackground() {
@@ -116,21 +132,21 @@ export function photoEditor(update, saveLink) {
       ? "Remove background"
       : "Restore background"
     const image = (floating && masked) || photo
-    if (image !== drawn || d.turn !== rotation) {
+    if (image !== drawn || d.turn !== rotation || d.tilt !== tilt) {
       const scale = Math.min(1, 900 / Math.max(image.width, image.height))
       const w = Math.max(1, Math.round(image.width * scale)),
         h = Math.max(1, Math.round(image.height * scale))
       preview.width = d.turn % 2 ? h : w
       preview.height = d.turn % 2 ? w : h
-      const ctx = preview.getContext("2d")
-      ctx.translate(preview.width / 2, preview.height / 2)
-      ctx.rotate((d.turn * Math.PI) / 2)
-      ctx.drawImage(image, -w / 2, -h / 2, w, h)
+      drawLeveled(preview.getContext("2d"), image, d, preview.width, preview.height)
       drawn = image
       rotation = d.turn
+      tilt = d.tilt
     }
     for (const k of sliders) $("crop-" + k).value = d[k]
     $("crop-percent").textContent = d.zoom + "%"
+    $("tilt").value = d.tilt
+    if (document.activeElement !== $("tilt-value")) $("tilt-value").value = d.tilt
     box = g.error ? null : cropBox(image, g.art, d)
     selection.hidden = !box
     if (box)

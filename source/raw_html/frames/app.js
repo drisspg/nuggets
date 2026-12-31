@@ -6,7 +6,7 @@ import { lighting } from "./lighting.js"
 import { drawings } from "./drawings.js"
 import { profile } from "./profile.js"
 import { prints, woods, render } from "./art.js"
-import { layout } from "./geometry.js"
+import { independent, layout, tolerance } from "./geometry.js"
 const $ = (id) => document.getElementById(id)
 const defaults = {
   width: 16,
@@ -25,7 +25,7 @@ const defaults = {
   spacer: 0,
   wood: 0,
   art: 0,
-  basis: 0,
+  basis: independent,
   mount: 0,
   mm: 0,
   color: "#f6f1e5",
@@ -33,11 +33,14 @@ const defaults = {
   splines: 0,
   kerf: 0.125,
   run: 0.5,
+  tilt: 0,
+  artWidth: 11.625,
+  artHeight: 15.625,
 }
 const limits = {
   wood: woods.length - 1,
   art: prints.length - 1,
-  basis: 2,
+  basis: independent,
   mount: 2,
   mm: 1,
   turn: 3,
@@ -49,6 +52,7 @@ const limits = {
 const keys = Object.keys(defaults)
 const optional = ["gap", "overlap", "glass", "board", "back", "spacer", "paper"]
 function valid(k, v) {
+  if (k === "tilt") return Math.abs(v) <= 45
   if (k === "color") return /^#[0-9a-f]{6}$/i.test(v)
   if (k in limits)
     return (
@@ -61,7 +65,7 @@ function valid(k, v) {
 // Versioned sparse field indices; append new defaults without reordering existing links.
 function hash() {
   return (
-    "#1" +
+    "#2" +
     keys
       .map((k, i) =>
         d[k] === defaults[k]
@@ -76,12 +80,22 @@ function hash() {
 function read() {
   const state = { ...defaults }
   const [version, ...fields] = location.hash.slice(1).split(".")
-  if (version === "1")
-    for (const field of fields) {
-      const k = keys[parseInt(field[0], 36)]
-      const v = k === "color" ? "#" + field.slice(1) : parseInt(field.slice(1), 36) / 1e6
-      if (k && valid(k, v)) state[k] = v
+  if (version !== "1" && version !== "2") return state
+  if (version === "1") state.basis = 0
+  for (const field of fields) {
+    const k = keys[parseInt(field[0], 36)]
+    const v = k === "color" ? "#" + field.slice(1) : parseInt(field.slice(1), 36) / 1e6
+    if (k && valid(k, v)) state[k] = v
+  }
+  // Open legacy designs with both pairs editable, without changing their cuts.
+  if (version === "1" && state.basis !== independent) {
+    const g = layout(state)
+    if ([...g.glass, ...g.art].every((n) => valid("width", n))) {
+      state.basis = independent
+      ;[state.width, state.height] = g.glass
+      ;[state.artWidth, state.artHeight] = g.art
     }
+  }
   return state
 }
 let d = read(),
@@ -159,7 +173,7 @@ function choices(id, data, key) {
       d[key] = i
       if (key === "art") {
         editor.load(null)
-        Object.assign(d, initialCrop)
+        Object.assign(d, initialCrop, { tilt: 0 })
       }
       update()
     }
@@ -188,7 +202,7 @@ function boardColors() {
   $("mat").insertAdjacentHTML(
     "beforeend",
     `
- <div id="board-colors"><div class="board-title">Board color <span id="shade"></span></div>
+ <div id="board-colors"><div class="board-title">${d.mount === 1 ? "Backing" : "Board"} color <span id="shade"></span></div>
  <div id="palette" role="group" aria-label="Board color"></div>
  <label id="custom">Custom color<input type="color" id="color"></label></div>`,
   )
@@ -225,7 +239,20 @@ function controls() {
   $("joinery").hidden = !d.splines
   fields("slots", { kerf: "Key thickness", run: "Run along edge" })
   $("basis").selectedIndex = d.basis
-  fields("dims", { width: "Width", height: "Height" })
+  fields(
+    "dims",
+    d.basis === independent
+      ? {
+          width: "Glass width",
+          height: "Glass height",
+          artWidth: "Artwork width",
+          artHeight: "Artwork height",
+        }
+      : {
+          width: ["Glass", "Artwork", "Outside"][d.basis] + " width",
+          height: ["Glass", "Artwork", "Outside"][d.basis] + " height",
+        },
+  )
   fields("profile", {
     face: "Face width",
     depth: "Stock thickness",
@@ -238,15 +265,11 @@ function controls() {
     const key = e.target.closest("[data-key]")?.dataset.key
     if (key) $(key).focus()
   }
-  fields(
-    "mat",
-    d.mount === 1
-      ? {}
-      : d.mount === 2
-        ? { border: "Visible border" }
-        : { border: "Visible border", overlap: "Print overlap / side" },
-  )
-  if (d.mount !== 1) boardColors()
+  const mat = {}
+  if (d.mount !== 1 && d.basis !== independent) mat.border = "Visible border"
+  if (d.mount === 0) mat.overlap = "Print overlap / side"
+  fields("mat", mat)
+  if (d.mount !== 1 || d.basis === independent) boardColors()
   fields("stack", {
     glass: "Glass",
     paper: "Print",
@@ -256,11 +279,41 @@ function controls() {
   })
   update()
 }
-$("basis").onchange = (e) => {
+function changeBasis(next) {
   const g = layout(d)
-  d.basis = e.target.selectedIndex
-  const pair = [g.glass, g.art, g.outer][d.basis]
+  if (d.basis === independent && next !== independent) {
+    const border = Math.min(...g.borders)
+    const match =
+      d.mount === 1
+        ? g.boardInsets.every((n) => n === 0)
+        : Math.abs(g.borders[0] - g.borders[1]) <= tolerance && valid("border", border)
+    if (!match) {
+      const effect =
+        d.mount === 1
+          ? "Linked sizes make the artwork match the glass."
+          : "Linked sizes use the same visible border on all sides."
+      const target = next === 1 ? "glass and frame" : "artwork"
+      if (!confirm(effect + " Resize the " + target + " to match?")) {
+        $("basis").selectedIndex = d.basis
+        return
+      }
+    }
+    if (d.mount !== 1 && valid("border", border)) d.border = border
+  }
+  const pair = [g.glass, g.art, g.outer, g.glass][next]
   if (pair.every((n) => valid("width", n))) [d.width, d.height] = pair
+  if (next === independent) {
+    // If the old border left no room, start with half the available opening.
+    const art = g.art.map((n, i) => (valid("width", n) ? n : Math.max(0.001, g.sight[i] / 2)))
+    ;[d.artWidth, d.artHeight] = art
+  } else {
+    d.artWidth = defaults.artWidth
+    d.artHeight = defaults.artHeight
+  }
+  d.basis = next
+}
+$("basis").onchange = (e) => {
+  changeBasis(e.target.selectedIndex)
   controls()
 }
 for (const [id, key] of [
@@ -275,8 +328,12 @@ for (const [id, key] of [
           yaw = -32
           pitch = 12
         }
+        if (d[key] === i) return
+        if (key === "mount" && i === 2) {
+          if (d.basis !== independent) changeBasis(independent)
+          if (!d.spacer) d.spacer = 0.125
+        }
         d[key] = i
-        if (key === "mount" && i === 2 && !d.spacer) d.spacer = 0.125
         controls()
       }),
   )
@@ -410,8 +467,26 @@ function position() {
 }
 function saveLink() {
   const link = hash()
-  if ((location.hash || link !== "#1") && location.hash !== link)
+  if ((location.hash || link !== "#2") && location.hash !== link)
     history.replaceState(null, "", link)
+}
+function sizingSummary(g) {
+  if (d.basis !== independent)
+    return d.basis === 1 ? "Glass: " + size(g.glass) : "Artwork: " + size(g.art)
+  if (d.mount === 1) {
+    return g.borders
+      .map((n, i) => {
+        const edge = i ? "Top/bottom" : "Sides"
+        if (n === 0) return edge + ": flush with opening"
+        return (
+          edge + ": " + measure(Math.abs(n)) + (n < 0 ? " of print hidden" : " of backing visible")
+        )
+      })
+      .join("\n")
+  }
+  const [side, top] = g.borders.map(measure)
+  const opening = d.mount === 0 ? "Mat window: " + size(g.window) + "\n" : ""
+  return opening + "Visible border: " + side + " sides · " + top + " top/bottom"
 }
 function update({ preview = false } = {}) {
   // Continuous drags write the URL once on release, not on each pointer move.
@@ -423,6 +498,8 @@ function update({ preview = false } = {}) {
   const photo = editor.sync(d, g)
   buttons("gallery", photo ? prints.length : d.art)
   $("warning").textContent = g.error
+  $("margins").hidden = !!g.error
+  if (!g.error) $("margins").textContent = sizingSummary(g)
   $("frame").hidden = !!g.error || lit
   $("lit").hidden = !lit || !!g.error
   $("size").textContent = g.error ? "Check dimensions" : size(g.outer) + "  ·  Outside"
@@ -430,7 +507,12 @@ function update({ preview = false } = {}) {
   if (plan) return sheet(g)
   if (g.error) return
   sides(d, g, woods[d.wood])
-  render($("front"), photo ? d : { ...d, ...initialCrop }, g, photo || prints[d.art].canvas)
+  render(
+    $("front"),
+    photo ? d : { ...d, ...initialCrop, tilt: 0 },
+    g,
+    photo || prints[d.art].canvas,
+  )
   if (lit) renderer.upload($("front"), woods[d.wood].image)
   position()
 }

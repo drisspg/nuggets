@@ -10,6 +10,20 @@ export function cropBox(image, [width, height], { turn, zoom, panX, panY }) {
   return { x: ((1 - w) * (100 - panX)) / 200, y: ((1 - h) * (100 - panY)) / 200, w, h }
 }
 
+// The leveled viewport retains the quarter-turned aspect and fits inside the
+// rotated photo, so every crop position remains free of exposed corners.
+export function drawLeveled(ctx, image, { turn, tilt }, width, height) {
+  const angle = ((tilt || 0) * Math.PI) / 180
+  const [w, h] = turn % 2 ? [image.height, image.width] : [image.width, image.height]
+  const shrink = Math.cos(angle) + Math.abs(Math.sin(angle)) * Math.max(w / h, h / w)
+  ctx.save()
+  ctx.translate(width / 2, height / 2)
+  ctx.scale((width * shrink) / w, (height * shrink) / h)
+  ctx.rotate((turn * Math.PI) / 2 + angle)
+  ctx.drawImage(image, -image.width / 2, -image.height / 2)
+  ctx.restore()
+}
+
 export function dragCrop(box, zoom, anchor, point, move) {
   const dx = point.x - anchor.x,
     dy = point.y - anchor.y

@@ -19,20 +19,29 @@ export function drawings(d, g, m, size, keyWood) {
     ${dim(310, -17, w, g.glass[0])}${dim(310 + w + 34, h, h, g.glass[1], true)}</g>
     <g text-anchor="middle" font-size="20"><text x="137" y="358">Glass</text><text x="447" y="358">Backing</text></g></svg>`
   }
-  function panel(pair, inside, frame = false) {
+  function panel(pair, inside, view) {
     const scale = Math.min(440 / pair[0], 290 / pair[1])
     const [w, h] = pair.map((n) => n * scale)
     const a = ((pair[0] - inside[0]) * scale) / 2
     const b = ((pair[1] - inside[1]) * scale) / 2
+    const back = view === "rear"
+    const ledge = back ? d.rabbet * scale : 0
+    const innerW = w - 2 * a,
+      innerH = h - 2 * b
     return `<svg viewBox="0 0 620 390">
    <g transform="translate(${310 - w / 2} ${196 - h / 2})">
    <rect class="stock" width="${w}" height="${h}"/>
-   <rect x="${a}" y="${b}" width="${w - 2 * a}" height="${h - 2 * b}" fill="white" stroke="currentColor"/>
-   ${frame ? `<path d="M0 0l${a} ${b}M${w} 0l${-a} ${b}M0 ${h}l${a} ${-b}M${w} ${h}l${-a} ${-b}" stroke="currentColor"/>` : ""}
-   ${dim(a, h + 27, w - 2 * a, inside[0])}
-   ${dim(-18, h - b, h - 2 * b, inside[1], true)}
-   ${dim(0, -18, w, pair[0])}
-   ${dim(w + 31, h, h, pair[1], true)}
+   ${
+     back
+       ? `<rect class="pocket" x="${a}" y="${b}" width="${innerW}" height="${innerH}"/>
+   <path d="M${a} ${h - b}V${h + 32}M${w - a} ${h - b}V${h + 32}M${a} ${b}H-23M${a} ${h - b}H-23" stroke="#496658" fill="none"/>`
+       : ""
+   }
+   <rect x="${a + ledge}" y="${b + ledge}" width="${innerW - 2 * ledge}" height="${innerH - 2 * ledge}" fill="white" stroke="currentColor"/>
+   ${view ? `<path d="M0 0l${a + ledge} ${b + ledge}M${w} 0l${-a - ledge} ${b + ledge}M0 ${h}l${a + ledge} ${-b - ledge}M${w} ${h}l${-a - ledge} ${-b - ledge}" stroke="currentColor"/>` : ""}
+   ${dim(a, h + 27, innerW, inside[0])}
+   ${dim(-18, h - b, innerH, inside[1], true)}
+   ${back ? "" : dim(0, -18, w, pair[0]) + dim(w + 31, h, h, pair[1], true)}
    </g></svg>`
   }
   function page(title, content, kind = "panel") {
@@ -108,8 +117,8 @@ export function drawings(d, g, m, size, keyWood) {
   return [
     page(
       "Assembly",
-      `<div class="views"><div><h3>Front · sight opening</h3>${panel(g.outer, g.sight, true)}</div>
- <div><h3>Rear · rabbet opening</h3>${panel(g.outer, rear, true)}</div></div>
+      `<div class="views"><div><h3>Front · sight opening</h3>${panel(g.outer, g.sight, "front")}</div>
+ <div><h3>Rear · rabbet shoulder to shoulder</h3>${panel(g.outer, rear, "rear")}</div></div>
  <p>Center the glass with ${m(d.gap)} clearance on each edge. Check that both diagonals match before glue-up.</p>`,
       "assembly",
     ),
@@ -136,7 +145,8 @@ export function drawings(d, g, m, size, keyWood) {
     page(
       "Glass & backing",
       `${glazing()}Glass ${m(d.glass)} thick · backing ${m(d.back)} thick.${d.spacer ? " Spacer: " + m(d.spacer) + "." : ""}
- <p>Print: ${size(g.art)} · ${m(d.paper)} thick.</p>`,
+ <p>Print: ${size(g.art)} · ${m(d.paper)} thick.</p>
+ ${d.mount === 1 && g.boardInsets.some((n) => n > 1e-7) ? `Center on backing: ${m(g.boardInsets[0])} sides · ${m(g.boardInsets[1])} top/bottom.` : ""}`,
     ),
     d.mount === 1
       ? ""
@@ -144,7 +154,7 @@ export function drawings(d, g, m, size, keyWood) {
           d.mount ? "Float mount" : "Mat board",
           `${panel(g.glass, d.mount ? g.art : g.window)}
  ${d.mount ? "Center the print; do not cut a window." : "Cut a centered window with " + m(d.overlap) + " print overlap per edge."}
- <p>From each board edge: ${m(d.border + d.rabbet - d.gap)} · board thickness ${m(d.board)}.</p>`,
+ <p>From board edges: ${m(g.boardInsets[0])} sides · ${m(g.boardInsets[1])} top/bottom · board thickness ${m(d.board)}.</p>`,
         ),
   ].join("")
 }

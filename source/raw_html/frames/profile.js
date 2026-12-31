@@ -14,6 +14,11 @@ export function profile(d, wood) {
   const pane = Math.min(d.glass * scale, seat - y)
   const dx = 61,
     dy = -38
+  // Set the pane back along the rail to expose the seat at the cut end.
+  const run = 0.4
+  const glassDx = dx * run
+  const glassDy = dy * run
+  const glassEnd = 237
   function top(left, level, end, key, tone) {
     return `<g data-key="${key}" transform="matrix(1 0 ${dx / 38} -1 ${left} ${level})">
  <rect width="${end - left}" height="38" fill="url(#grain)"/>
@@ -25,9 +30,19 @@ export function profile(d, wood) {
  <rect width="61" height="${end - start}" fill="#1a0f0780"/></g>`
   }
   function line(key, path, px, py) {
-    return `<g data-key="${key}" fill="#476759" stroke="#476759"><path d="${path}" fill="none"/><circle cx="${px}" cy="${py}" r="2.4"/></g>`
+    // Outline the dimensions that sit directly on the wood.
+    const outline = key === "rabbet" || key === "recess"
+    return `<g data-key="${key}" fill="#476759" stroke="#476759" stroke-linejoin="round">
+ ${
+   outline
+     ? `<path d="${path}" fill="none" stroke="#f3f2eb" stroke-width="3"/>
+ <circle cx="${px}" cy="${py}" r="4" fill="#f3f2eb" stroke="none"/>`
+     : ""
+ }
+ <path d="${path}" fill="none"/><circle cx="${px}" cy="${py}" r="2.4"/></g>`
   }
-  const mid = (shoulder + right) / 2
+  const widthX = (shoulder + right) / 2
+  const depthY = (y + seat) / 2
   return `<svg viewBox="0 0 320 336" aria-label="Frame section, rear up, glass on the right">
  <defs>
  <pattern id="grain" width="250" height="120" patternUnits="userSpaceOnUse">
@@ -44,15 +59,16 @@ export function profile(d, wood) {
  </g>
  ${
    pane
-     ? `<g data-key="gap" stroke="#568084" stroke-width=".8">
- <path fill="#b9dee3ad" d="M${edge} ${seat - pane}l61 -38H298l-61 38Z"/>
- <path fill="#91babe" d="M${edge} ${seat - pane}H237v${pane}H${edge}Z"/>
- <path fill="#789da0" d="M237 ${seat - pane}l61 -38v${pane}l-61 38Z"/></g>`
+     ? `<g data-key="gap" transform="translate(${dx - glassDx} ${seat + dy - glassDy})" stroke="#568084" stroke-width=".8">
+ <path d="M${shoulder} -2v4m0 -2H${edge}m0 -2v4" stroke="#f3f2eb" stroke-width="1.2"/>
+ <path fill="#b9dee3ad" d="M${edge} ${-pane}l${glassDx} ${glassDy}H${glassEnd + glassDx}l${-glassDx} ${-glassDy}Z"/>
+ <path fill="#91babe" d="M${edge} ${-pane}H${glassEnd}V0H${edge}Z"/>
+ <path fill="#789da0" d="M${glassEnd} ${-pane}l${glassDx} ${glassDy}v${pane}L${glassEnd} 0Z"/></g>`
      : ""
  }
  ${line("depth", `M${x - 6} ${y}h-13m6 0V${bottom}m-6 0h13M${x - 13} 184H29V62`, x - 13, 184)}
  ${line("face", `M${x} ${bottom + 6}v12m0 -6H${right}m0 -6v12M132 ${bottom + 12}v9L75 277`, 132, bottom + 12)}
- ${line("rabbet", `M${shoulder + dx} ${y + dy - 4}v-10m0 5H${right + dx}m0 -5v10M${mid + dx} ${y + dy - 9}L244 62`, mid + dx, y + dy - 9)}
- ${line("recess", `M${right + 6} ${y}h14m-7 0V${seat}m-7 0h14M${right + 13} ${(y + seat) / 2}H285V274`, right + 13, (y + seat) / 2)}
+ ${line("rabbet", `M${shoulder} ${seat}H${right}m0 -5v10M${widthX} ${seat}V${seat + 9}H245V276`, widthX, seat)}
+ ${line("recess", `M${shoulder - 5} ${y}h10m-5 0V${seat}M${shoulder} ${depthY}L${shoulder + 16} ${depthY - 18}V${y + dy - 7}L244 62`, shoulder, depthY)}
  </svg>`
 }

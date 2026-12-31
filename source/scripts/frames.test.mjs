@@ -42,6 +42,70 @@ test("changing the driving measurement preserves the cuts for every mount", () =
   }
 })
 
+test("floating artwork stays centered and independent of glass size", () => {
+  const d = { ...design, mount: 2, basis: 3, width: 20, height: 16, artWidth: 14.5, artHeight: 11 }
+  const g = layout(d)
+  assert.equal(g.error, "")
+  assert.deepEqual(g.glass, [20, 16])
+  assert.deepEqual(g.art, [14.5, 11])
+  assert.deepEqual(g.borders, [2.4375, 2.1875])
+  assert.deepEqual(g.boardInsets, [2.75, 2.5])
+  assert.deepEqual(layout({ ...d, width: 22 }).art, g.art)
+  assert.deepEqual(layout({ ...d, artHeight: 12 }).outer, g.outer)
+  assert.match(layout({ ...d, artWidth: 19.375 }).error, /artwork/i)
+  assert.match(layout({ ...d, height: 11.5 }).error, /artwork/i)
+})
+
+test("independent mat windows follow the print and the per-side overlap", () => {
+  const d = { ...design, basis: 3, width: 20, height: 16, artWidth: 14.5, artHeight: 11 }
+  const g = layout(d)
+  assert.equal(g.error, "")
+  assert.deepEqual(g.window, [14.25, 10.75])
+  assert.deepEqual(g.borders, [2.5625, 2.3125])
+  assert.deepEqual(g.boardInsets, [2.875, 2.625])
+  const wider = layout({ ...d, overlap: 0.25 })
+  assert.deepEqual(wider.window, [14, 10.5])
+  assert.deepEqual(wider.art, g.art)
+  assert.deepEqual(wider.outer, g.outer)
+  assert.match(layout({ ...d, overlap: 5.5 }).error, /overlap/i)
+  assert.match(layout({ ...d, artWidth: 20 }).error, /window/i)
+  assert.match(layout({ ...d, artWidth: 20.25, overlap: 1 }).error, /glass/i)
+})
+
+test("without a mat the frame can cover the print on one axis and show backing on the other", () => {
+  const d = { ...design, mount: 1, basis: 3, artWidth: 16, artHeight: 18 }
+  const g = layout(d)
+  assert.equal(g.error, "")
+  assert.deepEqual(g.borders, [-0.3125, 0.6875])
+  assert.deepEqual(g.boardInsets, [0, 1])
+  assert.match(layout({ ...d, artWidth: 16.125 }).error, /glass/i)
+})
+
+test("metric glass and print round-off does not create a negative inset", () => {
+  const mm = (n) => +(n / 25.4).toFixed(6)
+  const d = {
+    ...design,
+    mount: 1,
+    face: mm(20),
+    rabbet: mm(10),
+    gap: mm(1),
+    width: mm(322),
+    height: mm(422),
+    basis: 2,
+  }
+  const [width, height] = layout(d).glass
+  const exact = { ...d, basis: 3, width, height, artWidth: mm(300), artHeight: mm(400) }
+  const g = layout(exact)
+  assert.equal(g.error, "")
+  assert.deepEqual(g.boardInsets, [0, 0])
+  const flush = layout({ ...exact, width: mm(318), height: mm(418) })
+  assert.deepEqual(flush.borders, [0, 0])
+  const boundary = layout({ ...exact, width: 16, artWidth: 16.000005 })
+  assert.equal(boundary.error, "")
+  assert.equal(boundary.boardInsets[0], 0)
+  assert.match(layout({ ...exact, artWidth: mm(300.01) }).error, /glass/i)
+})
+
 test("reject impossible stock and insufficient depth", () => {
   for (const change of [{ face: 0.375 }, { recess: 0.25 }, { gap: 0.375 }, { width: 3 }]) {
     assert.ok(layout({ ...design, ...change }).error)

@@ -103,6 +103,20 @@
               >Crop zoom <span id="crop-percent"></span
               ><input type="range" min="100" id="crop-zoom"
             /></label>
+            <div class="level-tools">
+              <label for="tilt">Straighten</label>
+              <input
+                id="tilt-value"
+                type="number"
+                aria-label="Angle in degrees"
+                min="-45"
+                max="45"
+                step="0.1"
+                value="0"
+              />°
+              <button id="level">Zero</button>
+            </div>
+            <input type="range" id="tilt" min="-45" max="45" step="0.1" value="0" />
             <div class="pair">
               <label
                 >Horizontal position<input
@@ -136,12 +150,14 @@
         </details>
         <details open>
           <summary>Dimensions</summary>
-          <select id="basis" aria-label="Size based on">
-            <option>Glass size</option>
-            <option>Artwork size</option>
-            <option>Outside size</option>
-          </select>
           <div class="pair" id="dims"></div>
+          <div id="margins" hidden></div>
+          <select id="basis" aria-label="Sizing method">
+            <option>Link sizes · start from glass</option>
+            <option>Link sizes · start from artwork</option>
+            <option>Link sizes · start from outside</option>
+            <option>Independent sizes</option>
+          </select>
         </details>
         <details open>
           <summary>Wood</summary>

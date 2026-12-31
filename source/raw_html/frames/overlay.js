@@ -1,3 +1,5 @@
+import { independent } from "./geometry.js"
+
 export function overlay({ fields, number, update }) {
   const view = document.getElementById("view")
   const scene = document.getElementById("scene")
@@ -10,7 +12,7 @@ export function overlay({ fields, number, update }) {
   panel.hidden = true
   view.append(plane, panel)
   const markers = {}
-  for (const key of ["width", "height", "face", "border"]) {
+  for (const key of ["width", "height", "face", "border", "artWidth", "artHeight"]) {
     const marker = document.createElement("span")
     plane.append(marker)
     markers[key] = marker
@@ -51,14 +53,18 @@ export function overlay({ fields, number, update }) {
     if (!enabled) return
     const nextSignature = `${d.mm}:${d.mount}:${d.basis}`
     if (signature !== nextSignature) {
-      const basis = ["Glass", "Print", "Outside"][d.basis]
+      const basis = ["Glass", "Print", "Outside", "Glass"][d.basis]
       fields(
         "dimension-overlay",
         {
           width: basis + " width",
           height: basis + " height",
           face: "Face width",
-          ...(d.mount === 1 ? {} : { border: "Visible border" }),
+          ...(d.basis === independent
+            ? { artWidth: "Art width", artHeight: "Art height" }
+            : d.mount === 1
+              ? {}
+              : { border: "Visible border" }),
         },
         "overlay-",
       )
@@ -85,11 +91,13 @@ export function overlay({ fields, number, update }) {
       scale,
       transform,
     })
-    const size = [g.glass, g.art, g.outer][d.basis]
+    const size = [g.glass, g.art, g.outer, g.glass][d.basis]
     const anchors = {
       width: [w / 2, (h - size[1]) / 2],
       height: [(w - size[0]) / 2, h / 2],
-      face: [w - d.face / 2, h * 0.65],
+      face: [w - d.face / 2, h * (d.basis === independent ? 0.82 : 0.65)],
+      artWidth: [w / 2, (h + g.art[1]) / 2],
+      artHeight: [(w + g.art[0]) / 2, h * 0.4],
       border: [w / 2, h - d.face - d.border / 2],
     }
     for (const [key, [x, y]] of Object.entries(anchors)) {

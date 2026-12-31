@@ -1,4 +1,4 @@
-import { sourceRect } from "./crop.js"
+import { cropBox, drawLeveled, sourceRect } from "./crop.js"
 
 // Seeded textures keep the same grain and skyline as the frame changes size.
 function surface(w, h, paint, noise) {
@@ -136,10 +136,22 @@ export function render(canvas, d, g, image) {
     c.clip()
   }
   const [aw, ah] = g.art.map((n) => n * scale)
-  const [dw, dh] = d.turn % 2 ? [ah, aw] : [aw, ah]
-  c.translate(w / 2, h / 2)
-  c.rotate((d.turn * Math.PI) / 2)
-  c.drawImage(image, ...sourceRect(image, g.art, d), -dw / 2, -dh / 2, dw, dh)
+  if (d.tilt) {
+    // Crop before applying the float shadow, which must follow the cropped alpha.
+    const cropped = document.createElement("canvas")
+    cropped.width = Math.max(1, Math.round(aw))
+    cropped.height = Math.max(1, Math.round(ah))
+    const ctx = cropped.getContext("2d")
+    const box = cropBox(image, g.art, d)
+    ctx.translate((-box.x * cropped.width) / box.w, (-box.y * cropped.height) / box.h)
+    drawLeveled(ctx, image, d, cropped.width / box.w, cropped.height / box.h)
+    c.drawImage(cropped, (w - aw) / 2, (h - ah) / 2, aw, ah)
+  } else {
+    const [dw, dh] = d.turn % 2 ? [ah, aw] : [aw, ah]
+    c.translate(w / 2, h / 2)
+    c.rotate((d.turn * Math.PI) / 2)
+    c.drawImage(image, ...sourceRect(image, g.art, d), -dw / 2, -dh / 2, dw, dh)
+  }
   c.restore()
   function inset(x, y, width, height, blur) {
     c.save()
