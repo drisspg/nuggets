@@ -1,0 +1,73 @@
+#dimensions-toggle[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.dimension-plane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.dimension-plane span {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+#dimension-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  cursor: default;
+}
+#dimension-overlay label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 124px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fcfbf7ed;
+  box-shadow: 0 2px 9px #0003;
+  color: var(--green);
+  pointer-events: auto;
+}
+#dimension-overlay label:hover,
+#dimension-overlay label:focus-within {
+  background: white;
+  box-shadow: 0 2px 12px #0005;
+}
+#dimension-overlay .entry {
+  margin-top: 3px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+#dimension-overlay input {
+  min-width: 0;
+  padding: 4px 0;
+  font-size: 14px;
+}
+#dimension-overlay .entry:focus-within {
+  outline: 2px solid var(--green);
+}
+#dimension-overlay input:focus {
+  outline: none;
+}
+@media (max-width: 780px) {
+  #dimensions-toggle kbd {
+    display: none;
+  }
+  #dimension-overlay label {
+    width: 100px;
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+  #dimension-overlay input {
+    font-size: 13px;
+  }
+}
+@media print {
+  #dimensions-toggle,
+  #dimension-overlay {
+    display: none;
+  }
+}

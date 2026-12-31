@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Miter — Frame studio</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="miter-32.png" />
+    <link rel="apple-touch-icon" href="touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="overlay.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="miter.svg" width="35" height="35" alt="" />Miter</div>
+      <nav>
+        <button id="studio" aria-pressed="true">Studio</button><button id="cuts">Cut list</button>
+      </nav>
+      <div class="actions">
+        <div class="seg" id="units"><button>in</button><button>mm</button></div>
+        <button class="primary" id="share">
+          <svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path
+              d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"
+            /></svg
+          >Share
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="scene">
+        <canvas id="lit" hidden aria-label="Ray traced frame"></canvas>
+        <div id="view">
+          <div id="frame">
+            <div id="side"></div>
+            <div id="bottom"></div>
+            <canvas id="front" aria-label="Frame preview"></canvas>
+          </div>
+        </div>
+        <div class="scene-tools">
+          <button
+            id="dimensions-toggle"
+            aria-keyshortcuts="D"
+            aria-pressed="false"
+            title="Edit dimensions on the frame (D)"
+          >
+            Dimensions <kbd>D</kbd>
+          </button>
+          <div id="size"></div>
+          <button id="render" role="switch" aria-checked="false" aria-describedby="light-info">
+            Realistic lighting <span aria-hidden="true"></span>
+          </button>
+          <div id="light-info" role="tooltip">
+            See ray-traced shadows and glass reflections as you rotate the frame. Switch off for a
+            faster preview.
+          </div>
+        </div>
+        <div id="gesture"></div>
+        <div class="toolbar">
+          <button id="straight">Front</button><button id="angle">3D view</button><i></i
+          ><button id="minus" aria-label="Zoom out">−</button
+          ><button id="zoom" title="Reset zoom">100%</button
+          ><button id="plus" aria-label="Zoom in">+</button>
+        </div>
+      </section>
+      <section id="sheet" hidden></section>
+      <aside>
+        <h1>Frame design</h1>
+        <div id="warning" role="alert"></div>
+        <details open>
+          <summary>Artwork</summary>
+          <div class="row" id="gallery"></div>
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/avif" id="file" hidden />
+          <div id="crop" hidden>
+            <p>
+              Drag to draw a crop. Move it with the center handle or resize from a corner. The shape
+              matches your print.
+            </p>
+            <div id="crop-stage">
+              <canvas id="crop-photo" aria-label="Photo crop preview"></canvas>
+              <div id="crop-box">
+                <i data-corner="nw"></i><i data-corner="ne"></i><i data-corner="sw"></i
+                ><i data-corner="se"></i>
+                <span id="crop-move" title="Move crop"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  >
+                    <path
+                      d="M10 1v18 M1 10h18 M6 5l4-4 4 4M6 15l4 4 4-4M5 6l-4 4 4 4M15 6l4 4-4 4"
+                    /></svg
+                ></span>
+              </div>
+            </div>
+            <div class="row">
+              <button id="rotate">Rotate 90°</button><button id="clear">Reset crop</button>
+            </div>
+            <label
+              >Crop zoom <span id="crop-percent"></span
+              ><input type="range" min="100" id="crop-zoom"
+            /></label>
+            <div class="pair">
+              <label
+                >Horizontal position<input
+                  type="range"
+                  min="-100"
+                  max="100"
+                  id="crop-panX" /></label
+              ><label
+                >Vertical position<input type="range" min="-100" max="100" id="crop-panY"
+              /></label>
+            </div>
+            <small>Shared links include crop settings, not your photo.</small>
+            <button id="float-photo">Switch to Float for background removal</button>
+            <div id="background" hidden>
+              <button id="remove-bg">Remove background</button>
+              <small>Works best on a plain backdrop.</small>
+              <div id="adjust-mask" hidden>
+                <label
+                  >Background tolerance<input
+                    id="strength"
+                    type="range"
+                    min="1"
+                    max="100"
+                    value="35"
+                /></label>
+                <div id="mask-status" role="status"></div>
+              </div>
+            </div>
+            <button id="crop-done" class="primary">Done cropping</button>
+          </div>
+        </details>
+        <details open>
+          <summary>Dimensions</summary>
+          <select id="basis" aria-label="Size based on">
+            <option>Glass size</option>
+            <option>Artwork size</option>
+            <option>Outside size</option>
+          </select>
+          <div class="pair" id="dims"></div>
+        </details>
+        <details open>
+          <summary>Wood</summary>
+          <div class="row" id="woods"></div>
+        </details>
+        <details open>
+          <summary>Frame profile</summary>
+          <div class="pair" id="profile"></div>
+        </details>
+        <details open>
+          <summary>Corner splines</summary>
+          <div class="seg" id="splines" role="group" aria-label="Splines per corner">
+            <button>Off</button><button>1</button><button>2</button><button>3</button>
+          </div>
+          <div id="joinery" hidden>
+            <div class="pair" id="slots"></div>
+            <p id="keys"></p>
+            <button id="inspect">Inspect corner</button>
+          </div>
+        </details>
+        <details open>
+          <summary>Mounting</summary>
+          <div class="seg" id="mount">
+            <button>Single mat</button><button>None</button><button>Float</button>
+          </div>
+          <div class="pair" id="mat"></div>
+        </details>
+        <details>
+          <summary>Glass &amp; backing</summary>
+          <div class="pair" id="stack"></div>
+        </details>
+        <button id="reset">Reset design</button>
+      </aside>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
