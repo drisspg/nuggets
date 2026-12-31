@@ -22,13 +22,16 @@ const PublicationNav: QuartzComponent = ({ cfg, fileData, displayClass }: Quartz
         >
           All Notes
         </a>
-        <a class="publication-social" href="https://github.com/drisspg">
+        <a href={joinSegments(baseDir, "frames/")} data-router-ignore="true">
+          Frame studio
+        </a>
+        <a class="publication-social" href="https://github.com/drisspg" aria-label="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M8 21v-4c-3-.5-5-2-5-5 0-1.5.5-2.7 1.5-3.7C4.2 7.5 4.3 6.3 4.8 5c1.6 0 2.8.7 3.6 1.3a12 12 0 0 1 7.2 0C16.4 5.7 17.6 5 19.2 5c.5 1.3.6 2.5.3 3.3C20.5 9.3 21 10.5 21 12c0 3-2 4.5-5 5v4M8 19c-3 1-4-1-5-2" />
           </svg>
           <span>GitHub</span>
         </a>
-        <a class="publication-social" href="https://x.com/drisspg">
+        <a class="publication-social" href="https://x.com/drisspg" aria-label="Twitter">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M5 4h4l10 16h-4L5 4ZM19 4 5 20" />
           </svg>
@@ -54,6 +57,7 @@ PublicationNav.css = `
   align-items: center;
   color: var(--nav-brand);
   display: inline-flex;
+  flex-shrink: 0;
   font-family: var(--headerFont);
   font-size: 1.125rem;
   font-weight: 700;
@@ -123,6 +127,25 @@ PublicationNav.css = `
 
   .publication-links {
     justify-content: flex-start;
+  }
+}
+
+@media all and (max-width: 480px) {
+  .publication-links {
+    width: 100%;
+    justify-content: space-between;
+    column-gap: 0.5rem;
+  }
+}
+
+@media all and (max-width: 900px) {
+  .publication-social {
+    min-width: 24px;
+    justify-content: center;
+  }
+
+  .publication-social span {
+    display: none;
   }
 }
 `
