@@ -13,7 +13,7 @@ cssclasses:
 
 ### 2027
 
-- [[Miter|Miter: A Picture Frame Calculator]] — January 1, 2027
+- [[Miter|Miter: Measure Twice Cut Once]] — January 1, 2027
 
 ### 2026
 

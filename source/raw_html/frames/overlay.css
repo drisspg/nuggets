@@ -1,6 +1,6 @@
 #dimensions-toggle[aria-pressed="true"] {
   background: var(--green);
-  color: white;
+  color: var(--on-green);
 }
 .dimension-plane {
   position: absolute;
@@ -26,14 +26,14 @@
   width: 124px;
   padding: 6px 8px;
   border-radius: 8px;
-  background: #fcfbf7ed;
+  background: var(--paper);
   box-shadow: 0 2px 9px #0003;
   color: var(--green);
   pointer-events: auto;
 }
 #dimension-overlay label:hover,
 #dimension-overlay label:focus-within {
-  background: white;
+  background: var(--field);
   box-shadow: 0 2px 12px #0005;
 }
 #dimension-overlay .entry {

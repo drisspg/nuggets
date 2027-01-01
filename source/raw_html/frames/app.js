@@ -466,12 +466,19 @@ function position() {
   $("straight").setAttribute("aria-pressed", !yaw && !pitch)
   $("angle").setAttribute("aria-pressed", !!(yaw || pitch))
 }
-const embedded = window.self !== window.top
-const home = document.querySelector(".home")
-if (embedded) {
-  home.querySelector(".back").textContent = "Open ↗"
-  home.setAttribute("aria-label", "Open this design in a new tab")
-  home.target = "_blank"
+const root = document.documentElement
+const theme = $("theme")
+theme.setAttribute("aria-pressed", root.dataset.theme === "dark")
+theme.onclick = () => {
+  const dark = root.dataset.theme !== "dark"
+  root.dataset.theme = dark ? "dark" : "light"
+  theme.setAttribute("aria-pressed", dark)
+  if (lit) position()
+  try {
+    localStorage.setItem("nuggets-theme", root.dataset.theme)
+  } catch {
+    // The toggle still works when the browser blocks storage.
+  }
 }
 function saveLink() {
   const link = hash()
@@ -480,7 +487,6 @@ function saveLink() {
   if (!plan && url.searchParams.has("cuts")) url.searchParams.delete("cuts")
   url.hash = link === "#2" ? "" : link
   if (url.href !== location.href) history.replaceState(null, "", url)
-  if (embedded) home.href = url.href
 }
 function sizingSummary(g) {
   if (d.basis !== independent)

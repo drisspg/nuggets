@@ -6,6 +6,7 @@ const fragment = `#version 300 es
 precision highp float;
 uniform vec2 viewport, offset, halfSize, angle;
 uniform float pixels, face, depth, recess, glazing;
+uniform vec3 wallColor;
 uniform sampler2D design, wood, sideStock, bottomStock;
 out vec4 color;
 
@@ -48,7 +49,7 @@ vec3 shade(vec2 front, vec2 slope, vec3 ray){
     float dist=length(max(abs(wall)-halfSize,0.));
     float occlusion=.22*exp(-dist*2./depth)+.28*shadow.x*shadow.y;
     float falloff=length(gl_FragCoord.xy/viewport-vec2(.24,.84));
-    result=vec3(.988,.974,.936)*(1.-occlusion-.17*falloff)+grain*.023;
+    result=wallColor*(1.-occlusion-.17*falloff)+grain*.023;
   }else if(t>0.){
     bool side=entry.x>entry.y;
     // Match the canvas axes, including the Y flip on upload.
@@ -185,6 +186,9 @@ export function lighting(canvas) {
       gl.uniform1f(loc("depth"), d.depth)
       gl.uniform1f(loc("recess"), d.recess)
       gl.uniform1f(loc("glazing"), d.glass)
+      if (document.documentElement.dataset.theme === "dark")
+        gl.uniform3f(loc("wallColor"), 0.255, 0.28, 0.27)
+      else gl.uniform3f(loc("wallColor"), 0.988, 0.974, 0.936)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
   }

@@ -9,6 +9,13 @@ const emitThemeChangeEvent = (theme: "light" | "dark") => {
   document.dispatchEvent(event)
 }
 
+// Miter and other same-origin documents share the blog’s theme preference.
+window.addEventListener("storage", ({ key, newValue }) => {
+  if (key !== themeStorageKey || (newValue !== "dark" && newValue !== "light")) return
+  document.documentElement.setAttribute("saved-theme", newValue)
+  emitThemeChangeEvent(newValue)
+})
+
 document.addEventListener("nav", () => {
   const switchTheme = (_e: Event) => {
     const newTheme =

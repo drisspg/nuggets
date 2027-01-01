@@ -32,11 +32,11 @@ export function profile(d, wood) {
   function line(key, path, px, py) {
     // Outline the dimensions that sit directly on the wood.
     const outline = key === "rabbet" || key === "recess"
-    return `<g data-key="${key}" fill="#476759" stroke="#476759" stroke-linejoin="round">
+    return `<g data-key="${key}" fill="var(--green)" stroke="var(--green)" stroke-linejoin="round">
  ${
    outline
-     ? `<path d="${path}" fill="none" stroke="#f3f2eb" stroke-width="3"/>
- <circle cx="${px}" cy="${py}" r="4" fill="#f3f2eb" stroke="none"/>`
+     ? `<path d="${path}" fill="none" stroke="var(--panel)" stroke-width="3"/>
+ <circle cx="${px}" cy="${py}" r="4" fill="var(--panel)" stroke="none"/>`
      : ""
  }
  <path d="${path}" fill="none"/><circle cx="${px}" cy="${py}" r="2.4"/></g>`
@@ -60,7 +60,7 @@ export function profile(d, wood) {
  ${
    pane
      ? `<g data-key="gap" transform="translate(${dx - glassDx} ${seat + dy - glassDy})" stroke="#568084" stroke-width=".8">
- <path d="M${shoulder} -2v4m0 -2H${edge}m0 -2v4" stroke="#f3f2eb" stroke-width="1.2"/>
+ <path d="M${shoulder} -2v4m0 -2H${edge}m0 -2v4" stroke="var(--panel)" stroke-width="1.2"/>
  <path fill="#b9dee3ad" d="M${edge} ${-pane}l${glassDx} ${glassDy}H${glassEnd + glassDx}l${-glassDx} ${-glassDy}Z"/>
  <path fill="#91babe" d="M${edge} ${-pane}H${glassEnd}V0H${edge}Z"/>
  <path fill="#789da0" d="M${glassEnd} ${-pane}l${glassDx} ${glassDy}v${pane}L${glassEnd} 0Z"/></g>`
