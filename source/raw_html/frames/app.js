@@ -239,7 +239,11 @@ function controls() {
   buttons("splines", d.splines)
   $("joinery").hidden = !d.splines
   fields("slots", { kerf: "Key thickness", run: "Run along edge" })
-  $("basis").selectedIndex = d.basis
+  buttons("basis", d.basis)
+  basisButtons.forEach((button, i) => button.setAttribute("aria-description", basisHelp(i)))
+  $("basis-options").textContent = basisButtons
+    .map((button, i) => button.textContent + ": " + basisHelp(i))
+    .join("\n\n")
   fields(
     "dims",
     d.basis === independent
@@ -280,43 +284,94 @@ function controls() {
   })
   update()
 }
-function changeBasis(next) {
+// Preview the same design that Apply will commit, without changing the current cuts.
+function withBasis(next) {
   const g = layout(d)
-  if (d.basis === independent && next !== independent) {
+  const proposed = { ...d, basis: next }
+  if (d.basis === independent && d.mount !== 1) {
     const border = Math.min(...g.borders)
-    const match =
-      d.mount === 1
-        ? g.boardInsets.every((n) => n === 0)
-        : Math.abs(g.borders[0] - g.borders[1]) <= tolerance && valid("border", border)
-    if (!match) {
-      const effect =
-        d.mount === 1
-          ? "Linked sizes make the artwork match the glass."
-          : "Linked sizes use the same visible border on all sides."
-      const target = next === 1 ? "glass and frame" : "artwork"
-      if (!confirm(effect + " Resize the " + target + " to match?")) {
-        $("basis").selectedIndex = d.basis
-        return
-      }
-    }
-    if (d.mount !== 1 && valid("border", border)) d.border = border
+    if (valid("border", border)) proposed.border = border
   }
   const pair = [g.glass, g.art, g.outer, g.glass][next]
-  if (pair.every((n) => valid("width", n))) [d.width, d.height] = pair
+  if (pair.every((n) => valid("width", n))) [proposed.width, proposed.height] = pair
   if (next === independent) {
     // If the old border left no room, start with half the available opening.
-    const art = g.art.map((n, i) => (valid("width", n) ? n : Math.max(0.001, g.sight[i] / 2)))
-    ;[d.artWidth, d.artHeight] = art
+    ;[proposed.artWidth, proposed.artHeight] = g.art.map((n, i) =>
+      valid("width", n) ? n : Math.max(0.001, g.sight[i] / 2),
+    )
   } else {
-    d.artWidth = defaults.artWidth
-    d.artHeight = defaults.artHeight
+    proposed.artWidth = defaults.artWidth
+    proposed.artHeight = defaults.artHeight
   }
-  d.basis = next
+  return proposed
 }
-$("basis").onchange = (e) => {
-  changeBasis(e.target.selectedIndex)
-  controls()
+function basisHelp(i) {
+  if (i === independent)
+    return "Set glass and artwork separately. The side and top margins can differ."
+  const fixed = ["glass size", "artwork size", "frame’s outside size"][i]
+  const rule = d.mount === 1 ? "The print matches the glass." : "Use one border on all four sides."
+  return "Keep the " + fixed + " fixed. " + rule
 }
+const basisButtons = Array.from($("basis").children)
+$("compare").onclick = () => {
+  const options = $("basis-options")
+  options.hidden = !options.hidden
+  $("compare").setAttribute("aria-expanded", !options.hidden)
+}
+let pendingBasis
+function clearProposal() {
+  pendingBasis = undefined
+  $("resize").hidden = true
+  $("apply-sizes").onclick = null
+  $("basis-help").textContent = basisHelp(d.basis)
+}
+$("keep-sizes").onclick = () => {
+  clearProposal()
+  basisButtons[d.basis].focus({ preventScroll: true })
+}
+basisButtons.forEach((button, i) => {
+  button.onmouseenter = button.onfocus = () => {
+    $("basis-help").textContent = basisHelp(i)
+  }
+  button.onmouseleave = button.onblur = () => {
+    $("basis-help").textContent = basisHelp(pendingBasis ?? d.basis)
+  }
+  button.onclick = () => {
+    clearProposal()
+    if (!$("basis-options").hidden) $("compare").click()
+    if (i === d.basis) return
+    const proposed = withBasis(i)
+    const apply = () => {
+      d = proposed
+      controls()
+      button.focus({ preventScroll: true })
+    }
+    if (d.basis !== independent) return apply()
+    const before = layout(d),
+      after = layout(proposed)
+    const changes = []
+    for (const [key, name] of [
+      ["art", "Artwork"],
+      ["glass", "Glass"],
+      ["outer", "Outside"],
+    ]) {
+      if (before[key].some((n, j) => Math.abs(n - after[key][j]) > tolerance))
+        changes.push(name + ": " + size(before[key]) + " → " + size(after[key]))
+    }
+    if (!changes.length) return apply()
+    const reason =
+      d.mount === 1
+        ? "Match the artwork to the glass"
+        : "Use a " + measure(proposed.border) + " border on every side"
+    $("resize-summary").textContent = reason + "?\n" + changes.join("\n")
+    pendingBasis = i
+    $("basis-help").textContent = basisHelp(i)
+    $("apply-sizes").onclick = apply
+    $("resize").hidden = false
+    $("keep-sizes").focus({ preventScroll: true })
+    $("resize").scrollIntoView({ block: "nearest" })
+  }
+})
 for (const [id, key] of [
   ["units", "mm"],
   ["mount", "mount"],
@@ -331,7 +386,7 @@ for (const [id, key] of [
         }
         if (d[key] === i) return
         if (key === "mount" && i === 2) {
-          if (d.basis !== independent) changeBasis(independent)
+          if (d.basis !== independent) d = withBasis(independent)
           if (!d.spacer) d.spacer = 0.125
         }
         d[key] = i
@@ -507,6 +562,7 @@ function sizingSummary(g) {
   return opening + "Visible border: " + side + " sides · " + top + " top/bottom"
 }
 function update({ preview = false } = {}) {
+  clearProposal()
   // Continuous drags write the URL once on release, not on each pointer move.
   if (!preview) saveLink()
   const g = layout(d)

@@ -181,14 +181,33 @@
         </details>
         <details open>
           <summary>Dimensions</summary>
+          <div class="seg" id="basis" role="group" aria-label="Sizing method">
+            <button>Glass</button><button>Artwork</button><button>Outside</button
+            ><button>Separate</button>
+          </div>
+          <div class="basis-guide">
+            <p id="basis-help"></p>
+            <button
+              id="compare"
+              aria-label="Compare sizing methods"
+              aria-controls="basis-options"
+              aria-expanded="false"
+            >
+              ?
+            </button>
+          </div>
+          <div id="basis-options" hidden></div>
+          <div id="resize" hidden>
+            <div id="resize-summary"></div>
+            <div class="resize-actions">
+              <button id="keep-sizes" aria-describedby="resize-summary">Cancel</button>
+              <button id="apply-sizes" class="primary" aria-describedby="resize-summary">
+                Apply change
+              </button>
+            </div>
+          </div>
           <div class="pair" id="dims"></div>
           <div id="margins" hidden></div>
-          <select id="basis" aria-label="Sizing method">
-            <option>Link sizes · start from glass</option>
-            <option>Link sizes · start from artwork</option>
-            <option>Link sizes · start from outside</option>
-            <option>Independent sizes</option>
-          </select>
         </details>
         <details open>
           <summary>Wood</summary>
