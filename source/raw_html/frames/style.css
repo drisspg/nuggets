@@ -727,6 +727,9 @@ th {
   }
 }
 @media screen and (max-width: 360px) {
+  nav button {
+    padding-inline: 3px;
+  }
   .brand {
     font-size: 0;
     gap: 0;

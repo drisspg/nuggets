@@ -466,6 +466,13 @@ function position() {
   $("straight").setAttribute("aria-pressed", !yaw && !pitch)
   $("angle").setAttribute("aria-pressed", !!(yaw || pitch))
 }
+const embedded = window.self !== window.top
+const home = document.querySelector(".home")
+if (embedded) {
+  home.querySelector(".back").textContent = "Open ↗"
+  home.setAttribute("aria-label", "Open this design in a new tab")
+  home.target = "_blank"
+}
 function saveLink() {
   const link = hash()
   const url = new URL(location.href)
@@ -473,6 +480,7 @@ function saveLink() {
   if (!plan && url.searchParams.has("cuts")) url.searchParams.delete("cuts")
   url.hash = link === "#2" ? "" : link
   if (url.href !== location.href) history.replaceState(null, "", url)
+  if (embedded) home.href = url.href
 }
 function sizingSummary(g) {
   if (d.basis !== independent)

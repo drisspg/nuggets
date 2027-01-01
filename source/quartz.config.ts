@@ -92,6 +92,7 @@ const config: QuartzConfig = {
       }),
       Plugin.Assets(),
       Plugin.Static(),
+      Plugin.Static({ source: "raw_html", destination: "" }),
       Plugin.NotFoundPage(),
     ],
   },

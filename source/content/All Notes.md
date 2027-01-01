@@ -11,6 +11,10 @@ cssclasses:
 
 ## By Date
 
+### 2027
+
+- [[Miter|Miter: A Picture Frame Calculator]] — January 1, 2027
+
 ### 2026
 
 - [[TorchInductor Walkthrough]] — October 31, 2026

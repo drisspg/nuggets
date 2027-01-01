@@ -71,14 +71,9 @@ jobs:
         run: |
           npm install
           npm run build
-        working-directory: ./source
-
-      - name: Copy raw HTML folder
-        run: |
-          ls -la
-          cp -r raw_html/* public/ || true
-          echo "Contents of public directory:"
-          ls -la public/
+          test -s public/Miter.html
+          test -s public/frames/index.html
+          diff -qr raw_html/frames public/frames
         working-directory: ./source
 
       - name: Setup GitHub Pages

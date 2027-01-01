@@ -588,6 +588,21 @@ iframe.pdf,
   min-height: 1240px;
 }
 
+.widget-frame.miter {
+  height: clamp(520px, 78svh, 800px);
+  min-height: 0;
+}
+
+.miter + .widget-activate span {
+  position: static;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: #314d3f;
+  color: white;
+  font: 600 1rem var(--bodyFont);
+  box-shadow: 0 2px 10px #0003;
+}
+
 .pizza-calculator {
   background: var(--editorial-code);
   border: 1px solid var(--editorial-rule);

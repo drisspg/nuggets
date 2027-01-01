@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="286" viewBox="0 0 1080 286">
+  <rect width="1080" height="286" fill="#ffffff"/>
+  <path d="M42 253H1038" stroke="#dedede" stroke-width="2"/>
+  <!-- Landscape and sun adapted from the Miter decal. -->
+  <rect x="92" y="35" width="434" height="215" fill="#234536"/>
+  <circle cx="385" cy="105" r="29" fill="#ffa44e"/>
+  <path d="M122 220v-25l83-74 74 67 34-30 65 62z" fill="#fff3d6"/>
+  <path d="M275 220l66-57 64 57z" fill="#d5dfc9"/>
+  <!-- Four separately cut pieces show the miters at each corner. -->
+  <path d="M68 11H550L526 35H92Z" fill="#946139" stroke="#4a3023" stroke-width="2"/>
+  <path d="M68 274H550L526 250H92Z" fill="#80512f" stroke="#4a3023" stroke-width="2"/>
+  <path d="M68 11L92 35V250L68 274Z" fill="#70472e" stroke="#4a3023" stroke-width="2"/>
+  <path d="M550 11L526 35V250L550 274Z" fill="#70472e" stroke="#4a3023" stroke-width="2"/>
+  <path d="M86 20H532M86 264H532M77 30V255M541 30V255" fill="none" stroke="#c28c54" stroke-width="2" opacity=".7"/>
+  <path d="M102 29H516M102 256H516" fill="none" stroke="#553825" stroke-width="1" opacity=".6"/>
+  <!-- Loose miter-cut stock, with visible end grain. -->
+  <path d="M644 42H992L962 72H674Z" fill="#946139" stroke="#4a3023" stroke-width="2"/>
+  <path d="M674 72H962V82H674Z" fill="#70472e" stroke="#4a3023" stroke-width="2"/>
+  <path d="M660 49H981M672 57H973M683 65H966" stroke="#c28c54" stroke-width="1.5" opacity=".7"/>
+  <path d="M668 100H949L979 130H638Z" fill="#80512f" stroke="#4a3023" stroke-width="2"/>
+  <path d="M638 130H979V140H638Z" fill="#60402b" stroke="#4a3023" stroke-width="2"/>
+  <path d="M662 108H956M654 116H964M646 124H972" stroke="#c28c54" stroke-width="1.5" opacity=".65"/>
+  <!-- Enlarged end profile: the step is the rabbet for the print. -->
+  <path d="M738 174H866V193H839V229H738Z" fill="#946139" stroke="#4a3023" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M749 183H855M749 194H827M749 207H827M749 220H827" stroke="#c28c54" stroke-width="2" opacity=".7"/>
+  <path d="M839 193V229M839 193H866" fill="none" stroke="#4a3023" stroke-width="3"/>
+  <path d="M852 202H914V221H852" fill="#fff3d6" stroke="#527059" stroke-width="2"/>
+  <path d="M856 209H908M856 215H908" stroke="#527059" stroke-width="1" opacity=".45"/>
+  <path d="M628 236H1006" stroke="#dedede" stroke-width="1.5"/>
+</svg>
